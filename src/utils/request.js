@@ -98,7 +98,21 @@ service.interceptors.response.use(
   },
 )
 
-// 流式请求方法 - 清理双重 data: 前缀
+// 解析单个 SSE 事件帧：提取所有 data: 行并用换行符拼接（多行 data 按规范恢复为一条消息）
+const parseSseFrame = (frame) => {
+  if (!frame) return ''
+  // 不能对整帧 trim:代码缩进常常就是一个纯空格分块或行尾空格,trim 会把它们当空白吞掉
+  return frame
+    .split('\n')
+    // 非 data: 行(帧尾换行、event: 等)直接丢弃,不会被误当成换行插进正文
+    .filter((line) => line.startsWith('data:'))
+    // 后端 SSE 发的是 "data:xxx"(冒号后无空格),不能剥离子串前导空格,
+    // 否则增量分块 " Boot" 会变成 "Boot",代码缩进与单词都会粘连
+    .map((line) => line.slice(5))
+    .join('\n')
+}
+
+// 流式请求方法
 service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
   const authStore = useAuthStore()
   if (!authStore.accessToken) {
@@ -129,6 +143,15 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let buffer = ''
+      // 保证 onDone 只触发一次;且中止(AbortError)时不触发,
+      // 避免覆盖调用方对中断场景的自行处理(如保存半截回复快照)
+      let finished = false
+      const finish = () => {
+        if (!finished) {
+          finished = true
+          onDone?.()
+        }
+      }
 
       try {
         while (true) {
@@ -146,15 +169,11 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
           buffer = messages.pop() || ''
 
           for (const message of messages) {
-            const trimmedMessage = message.trim()
-            if (!trimmedMessage) continue
-
-            // 清理所有 data: 前缀
-            let content = trimmedMessage.replace(/data:\s*/g, '')
+            const content = parseSseFrame(message)
 
             if (content === '[DONE]') {
               console.log('收到结束标记 [DONE]')
-              onDone?.()
+              finish()
               return
             }
 
@@ -165,16 +184,15 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
         }
 
         // 处理缓冲区剩余内容
-        if (buffer.trim()) {
-          const trimmedBuffer = buffer.trim()
-          let content = trimmedBuffer.replace(/data:\s*/g, '')
+        if (buffer) {
+          const content = parseSseFrame(buffer)
           if (content && content !== '[DONE]') {
             onMessage?.(content)
           }
         }
+        finish()
       } finally {
         reader.releaseLock()
-        onDone?.()
       }
     })
     .catch((error) => {

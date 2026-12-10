@@ -105,7 +105,12 @@ const generateRoutes = (menuList, parentPath, parentBreadcrumb = []) =>
           path: fullPath,
           name: url.replace(/\//g, ''),
           component,
-          meta: { icon: menu.icon, title: menu.name, permissions, breadcrumb },
+          meta: {
+            icon: menu.icon,
+            title: menu.name,
+            permissions,
+            breadcrumb,
+          },
         })
       }
     }

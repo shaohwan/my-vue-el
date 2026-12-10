@@ -11,10 +11,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-:deep(.router-view) {
-  flex: 1;
+  min-height: 0;
 }
 </style>
 
