@@ -125,8 +125,6 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
   const controller = new AbortController()
   const signal = controller.signal
 
-  console.log('开始流式请求:', { url, data })
-
   fetch(`${service.defaults.baseURL}${url}`, {
     method: 'POST',
     headers: {
@@ -159,7 +157,6 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
         while (true) {
           const { done, value } = await reader.read()
           if (done) {
-            console.log('流式读取完成')
             break
           }
 
@@ -174,7 +171,6 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
             const content = parseSseFrame(message)
 
             if (content === '[DONE]') {
-              console.log('收到结束标记 [DONE]')
               finish()
               return
             }
@@ -205,7 +201,6 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
     })
 
   return () => {
-    console.log('中止流式请求')
     controller.abort()
   }
 }

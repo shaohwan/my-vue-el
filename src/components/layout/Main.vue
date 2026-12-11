@@ -1,6 +1,6 @@
 <template>
   <main class="custom-main">
-    <AppTabs />
+    <AppTabs v-show="settingStore.showTabs" />
     <div class="page-body">
       <router-view :key="refreshKey" />
     </div>
@@ -27,6 +27,9 @@
 
 <script setup>
 import AppTabs from './Tabs.vue'
+import { useSettingStore } from '@/stores/setting'
+
+const settingStore = useSettingStore()
 
 defineProps({
   refreshKey: { type: Number, default: 0 },

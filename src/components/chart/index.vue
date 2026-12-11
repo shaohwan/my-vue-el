@@ -20,7 +20,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--bg-card);
 }
 .chart-grid {
   flex: 1;
@@ -49,14 +49,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #606266;
+  color: var(--text-2);
   font-size: 14px;
 }
 h3 {
   font-size: 16px;
   margin-bottom: 8px;
   text-align: center;
-  color: #000;
+  color: var(--text-1);
 }
 :deep(.el-col) {
   height: 50%;
@@ -64,7 +64,7 @@ h3 {
 </style>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { ElRow, ElCol } from 'element-plus'
 import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
@@ -72,6 +72,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { BarChart, PieChart, LineChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import service from '@/utils/request'
+import { useSettingStore } from '@/stores/setting'
 
 use([
   CanvasRenderer,
@@ -85,6 +86,25 @@ use([
 
 const chartData = ref([null, null])
 const chartOptions = ref([{}, {}])
+const settingStore = useSettingStore()
+
+// ECharts 画布不认 CSS 变量,需在运行时把语义色解析成具体色值
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+let mediaQuery = null
+
+// 主题变化后重算配色,否则画布仍用旧色值
+const refreshOptions = () => {
+  chartData.value.forEach((item, index) => {
+    if (item) updateChart(index)
+  })
+}
+
+const handleSystemTheme = () => {
+  if (settingStore.themeMode === 'auto') refreshOptions()
+}
+
+watch(() => [settingStore.themeMode, settingStore.primaryColor], refreshOptions)
 
 const generateColors = (count) => {
   const colors = ['#42A5F5', '#66BB6A', '#FFA726', '#EF5350', '#AB47BC', '#26C6DA']
@@ -97,7 +117,7 @@ const fetchChartData = async (index) => {
   })
   chartData.value[index] = {
     title: response.title || '',
-    chartType: response.chartType || 'bar',
+    chartType: response.chartType || response.type || 'bar',
     labels: response.labels || [],
     series: response.series || [],
   }
@@ -111,6 +131,8 @@ const updateChart = (index) => {
   }
 
   const { chartType, labels, series } = chartData.value[index]
+  const textColor = cssVar('--text-1') || '#1f2329'
+  const lineColor = cssVar('--border-strong') || '#e3e7ef'
   const isPie = chartType === 'pie'
 
   if (isPie) {
@@ -126,7 +148,7 @@ const updateChart = (index) => {
       tooltip: { trigger: 'item' },
       legend: {
         top: '5%',
-        textStyle: { color: '#000', fontSize: 12 },
+        textStyle: { color: textColor, fontSize: 12 },
       },
       series: [
         {
@@ -156,33 +178,37 @@ const updateChart = (index) => {
       tooltip: { trigger: 'axis' },
       legend: {
         top: '5%',
-        textStyle: { color: '#000', fontSize: 12 },
+        textStyle: { color: textColor, fontSize: 12 },
       },
       series: seriesData,
       xAxis: {
         data: labels,
-        axisLabel: { color: '#000', fontSize: 12 },
+        axisLabel: { color: textColor, fontSize: 12 },
         axisLine: { show: false },
       },
       yAxis: {
-        axisLabel: { color: '#000', fontSize: 12 },
+        axisLabel: { color: textColor, fontSize: 12 },
         axisLine: { show: false },
-        splitLine: { lineStyle: { type: 'dashed', color: '#E8ECEF' } },
+        splitLine: { lineStyle: { type: 'dashed', color: lineColor } },
       },
       grid: {
         top: '15%', // 增加顶部空间以容纳图例
         bottom: '10%',
         left: '5%',
         right: '5%',
-        containLabel: false,
+        containLabel: true,
       },
     }
   }
 }
 
 onMounted(() => {
+  mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  mediaQuery.addEventListener('change', handleSystemTheme)
   for (let i = 0; i < 2; i++) {
     fetchChartData(i)
   }
 })
+
+onBeforeUnmount(() => mediaQuery?.removeEventListener('change', handleSystemTheme))
 </script>

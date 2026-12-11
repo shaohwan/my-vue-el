@@ -54,7 +54,7 @@
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  background: #fff;
+  background: var(--bg-card);
   border-bottom: 1px solid var(--border);
 }
 
@@ -110,7 +110,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #d3d8e0;
+  background: var(--border-strong);
 }
 
 .tab-item.active .tab-dot {
@@ -125,7 +125,7 @@
 }
 
 .tab-close:hover {
-  background: rgba(99, 102, 241, 0.16);
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
   color: var(--brand);
 }
 

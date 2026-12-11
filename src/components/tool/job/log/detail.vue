@@ -56,7 +56,7 @@
 .loading {
   text-align: center;
   padding: 20px;
-  color: #999;
+  color: var(--text-3);
 }
 
 .params-textarea {
@@ -64,8 +64,8 @@
 }
 
 :deep(.params-textarea .el-textarea__inner) {
-  background-color: #f5f7fa;
-  color: #606266;
+  background-color: var(--bg-soft);
+  color: var(--text-2);
   cursor: default;
 }
 

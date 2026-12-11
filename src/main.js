@@ -6,7 +6,10 @@ import { router } from './router'
 import App from './App.vue'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import { initSettings, useSettingStore } from './stores/setting'
+import { applyTheme, watchSystemTheme } from './utils/theme'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -34,4 +37,10 @@ app.use(ElementPlus)
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)
 }
+
+// mount 前同步应用主题,避免暗色首屏白闪
+initSettings()
+const settingStore = useSettingStore()
+watchSystemTheme(() => applyTheme(settingStore.$state))
+
 app.mount('#app')

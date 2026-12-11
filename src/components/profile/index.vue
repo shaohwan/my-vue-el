@@ -94,7 +94,7 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background-color: #409eff;
+  background-color: var(--el-color-primary);
   color: #fff;
   display: flex;
   align-items: center;
@@ -120,7 +120,7 @@
   width: 333px;
   text-align: right;
   padding-right: 12px;
-  background-color: #f5f7fa; /* 浅灰背景，区分标签 */
+  background-color: var(--bg-soft); /* 浅灰背景，区分标签 */
 }
 
 /* 确保值列充满剩余空间 */

@@ -20,6 +20,33 @@
 
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+  /* 侧栏固定深色,亮暗模式共用 */
+  --aside-bg: #1f2531;
+  --aside-sub-bg: #1a1f29;
+  --aside-text: #c5cad6;
+  --aside-text-active: #ffffff;
+  --aside-hover-bg: rgba(255, 255, 255, 0.08);
+  --aside-scroll-thumb: rgba(255, 255, 255, 0.18);
+}
+
+/* 暗色模式:语义色整体换一套,品牌色由 theme.js 运行时写入 inline style */
+html.dark {
+  --text-1: #e5eaf3;
+  --text-2: #c0c4cc;
+  --text-3: #8d9095;
+
+  --bg-page: #0f1115;
+  --bg-card: #1a1d24;
+  --bg-soft: #20242c;
+  --border: #2b2f38;
+  --border-strong: #3a3f4a;
+
+  --brand-soft: color-mix(in srgb, var(--brand) 20%, #141414);
+  --brand-border: color-mix(in srgb, var(--brand) 45%, #141414);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 *,
@@ -40,7 +67,7 @@ body {
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
     sans-serif;
-  font-size: 14px;
+  font-size: var(--font-size-base, 14px);
   line-height: 1.5;
   color: var(--text-1);
   background: var(--bg-page);

@@ -38,18 +38,18 @@
 }
 
 .el-button--primary:not(.is-disabled) {
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--el-color-primary) 28%, transparent);
 }
 
 .el-button--primary:not(.is-disabled):hover {
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.36);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--el-color-primary) 36%, transparent);
 }
 
 /* 输入框描边与焦点效果沿用 Element Plus 默认 */
 
 .el-input__inner::placeholder,
 .el-textarea__inner::placeholder {
-  color: #b4b9c4;
+  color: var(--text-3);
 }
 
 .el-textarea__inner {
@@ -73,21 +73,21 @@
 /* 表格 */
 .el-table {
   border-radius: 10px;
-  --el-table-header-bg-color: #f8fafc;
-  --el-table-header-text-color: #5b6475;
-  --el-table-row-hover-bg-color: #f6f7ff;
+  --el-table-header-bg-color: var(--bg-soft);
+  --el-table-header-text-color: var(--text-2);
+  --el-table-row-hover-bg-color: color-mix(in srgb, var(--brand) 6%, var(--bg-card));
 }
 
 /* 表头与单元格统一内边距和字号,各页面不再单独覆盖 */
 .el-table th.el-table__cell,
 .el-table td.el-table__cell {
   padding: 10px 0;
-  font-size: 14px;
+  font-size: var(--font-size-base, 14px);
 }
 
 .el-table th.el-table__cell {
-  background: #f8fafc;
-  color: #5b6475;
+  background: var(--bg-soft);
+  color: var(--text-2);
   font-weight: 600;
 }
 
@@ -149,7 +149,7 @@
 .search,
 .table {
   padding: 16px !important;
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: var(--shadow-sm);
@@ -183,7 +183,7 @@
 
 /* 其它整页容器 */
 .profile-container {
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: var(--shadow-sm);
@@ -298,14 +298,29 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d3d8e0;
+  background: var(--border-strong);
   border-radius: 8px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b8c0cc;
+  background: var(--text-3);
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* 紧凑模式:整体收紧间距 */
+html.compact .el-table th.el-table__cell,
+html.compact .el-table td.el-table__cell {
+  padding: 6px 0;
+}
+
+html.compact .el-form-item {
+  margin-bottom: 12px;
+}
+
+html.compact .search,
+html.compact .table {
+  padding: 12px !important;
 }

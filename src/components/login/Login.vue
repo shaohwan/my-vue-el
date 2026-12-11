@@ -68,24 +68,32 @@
   justify-content: center;
   padding: 24px;
   overflow: hidden;
-  background: #f5f7fb;
+  background: var(--bg-page);
 }
 
 .login-backdrop {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(900px 520px at 12% 15%, rgba(99, 102, 241, 0.28), transparent 60%),
-    radial-gradient(820px 520px at 88% 85%, rgba(139, 92, 246, 0.26), transparent 60%),
-    linear-gradient(135deg, #eef2ff 0%, #f5f7fb 45%, #faf5ff 100%);
+    radial-gradient(
+      900px 520px at 12% 15%,
+      color-mix(in srgb, var(--brand) 28%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      820px 520px at 88% 85%,
+      color-mix(in srgb, var(--brand-strong) 26%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--brand-soft) 0%, var(--bg-page) 45%, var(--bg-card) 100%);
 }
 
 .login-backdrop .grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(99, 102, 241, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.07) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
   mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 85%);
 }
@@ -103,7 +111,7 @@
   height: 320px;
   left: -60px;
   top: -80px;
-  background: #a5b4fc;
+  background: color-mix(in srgb, var(--brand) 60%, var(--bg-card));
 }
 
 .blob-2 {
@@ -111,7 +119,7 @@
   height: 360px;
   right: -80px;
   bottom: -100px;
-  background: #d8b4fe;
+  background: color-mix(in srgb, var(--brand) 40%, var(--bg-card));
   animation-delay: -4s;
 }
 
@@ -120,11 +128,11 @@
   width: 100%;
   max-width: 420px;
   padding: 36px 32px 28px;
-  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid color-mix(in srgb, var(--bg-card) 80%, transparent);
   border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(31, 35, 41, 0.12);
+  box-shadow: var(--shadow-md);
 }
 
 .login-brand {
@@ -144,8 +152,8 @@
   font-size: 20px;
   font-weight: 800;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent);
 }
 
 .title {
@@ -171,8 +179,8 @@
   font-size: 16px;
   letter-spacing: 4px;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent);
 }
 
 .login-button:hover {

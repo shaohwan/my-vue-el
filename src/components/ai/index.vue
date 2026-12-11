@@ -208,6 +208,8 @@ import 'highlight.js/styles/atom-one-dark.css'
 import { useAuthStore } from '@/stores/auth'
 
 const MODEL_NAME = 'GLM-4.5-Flash'
+// 本地消息缓存条数上限:控制 localStorage 占用
+const LOCAL_CACHE_LIMIT = 40
 
 const quickAsks = [
   '帮我写一段 Java 单测',
@@ -234,7 +236,7 @@ const userInitial = computed(() => (authStore.username || 'U').charAt(0).toUpper
 const getSessionBuffer = (sessionId) => {
   if (!sessionBuffers[sessionId]) {
     sessionBuffers[sessionId] = {
-      messages: ref([]),
+      messages: ref(loadLocalMessages(sessionId)),
       aiMessage: null,
       closeStream: null,
       streaming: false,
@@ -304,6 +306,29 @@ const getUsername = () => authStore.username || 'guest'
 const storageKey = () => `chat_sessions_${getUsername()}`
 
 const currentSessionKey = () => `chat_session_id_${getUsername()}`
+
+const messageKey = (sessionId) => `chat_messages_${getUsername()}_${sessionId}`
+
+// 服务端上下文可能被压缩或清空,本地再存一份消息体,切回历史会话时不至于空白
+const loadLocalMessages = (sessionId) => {
+  try {
+    const raw = localStorage.getItem(messageKey(sessionId))
+    const list = raw ? JSON.parse(raw) : []
+    return Array.isArray(list) ? list : []
+  } catch {
+    return []
+  }
+}
+
+const saveLocalMessages = (sessionId, list) => {
+  try {
+    localStorage.setItem(messageKey(sessionId), JSON.stringify(list.slice(-LOCAL_CACHE_LIMIT)))
+  } catch {
+    // 超出配额时放弃缓存,不影响当前会话展示
+  }
+}
+
+const clearLocalMessages = (sessionId) => localStorage.removeItem(messageKey(sessionId))
 
 const nowTime = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
 
@@ -380,6 +405,7 @@ const removeSessionsLocal = (ids) => {
     const buf = sessionBuffers[id]
     if (buf) abortStream(buf)
     delete sessionBuffers[id]
+    clearLocalMessages(id)
   })
   sessions.value = sessions.value.filter((s) => !ids.includes(s.id))
   selectedIds.value = selectedIds.value.filter((id) => !ids.includes(id))
@@ -470,6 +496,7 @@ const loadHistory = async () => {
           time: '',
         })),
       )
+      saveLocalMessages(sessionId, buf.messages.value)
     }
     scrollToBottom(true)
   } catch (error) {
@@ -491,6 +518,7 @@ const clearCurrentSession = () => {
       abortStream(buf)
       buf.messages.value.splice(0, buf.messages.value.length)
       finishSessionStream(sid)
+      clearLocalMessages(sid)
       const session = sessions.value.find((s) => s.id === sid)
       if (session) {
         session.title = '新会话'
@@ -604,15 +632,15 @@ const sendMessage = async (preset) => {
       if (sid === currentSessionId.value) scrollToBottom()
     },
     onError: (err) => {
-      // 流异常中断时服务端同样不落库,先把已收到的半截内容补写回 Redis
-      if (buf.aiMessage?.content)
-        syncInterruptedTurn(sid, buf.lastUserMessage, buf.aiMessage.content)
+      // 流异常中断时服务端同样不落库,这一轮必须补写回 Redis,否则切回会话只剩空白
+      syncInterruptedTurn(sid, buf.lastUserMessage, buf.aiMessage?.content || '')
       ensureAiMessage(buf, sid)
       if (!buf.aiMessage.content) {
         buf.aiMessage.content = `抱歉，出现了错误: ${err.message || err}`
         buf.aiMessage.time = nowTime()
       }
       finishSessionStream(sid)
+      saveLocalMessages(sid, buf.messages.value)
       if (sid === currentSessionId.value) scrollToBottom()
     },
     onDone: () => {
@@ -621,6 +649,7 @@ const sendMessage = async (preset) => {
         updateSessionPreview(buf.aiMessage.content, sid)
       }
       finishSessionStream(sid)
+      saveLocalMessages(sid, buf.messages.value)
       if (sid === currentSessionId.value) scrollToBottom()
     },
   })
@@ -659,6 +688,7 @@ const stopStreaming = () => {
     syncInterruptedTurn(sid, buf.lastUserMessage, '')
   }
   finishSessionStream(sid)
+  saveLocalMessages(sid, buf.messages.value)
 }
 </script>
 
@@ -671,7 +701,7 @@ const stopStreaming = () => {
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
     sans-serif;
-  background: #f5f7fb;
+  background: var(--bg-page);
 }
 
 /* ============ 侧边栏 ============ */
@@ -680,8 +710,8 @@ const stopStreaming = () => {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border-right: 1px solid #eef0f4;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
 }
 
 .sidebar-actions {
@@ -701,11 +731,11 @@ const stopStreaming = () => {
   align-items: center;
   gap: 4px;
   padding: 0 12px;
-  border: 1px solid #e5e7ef;
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: #fff;
+  background: var(--bg-card);
   font-size: 13px;
-  color: #5b6475;
+  color: var(--text-2);
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -714,15 +744,15 @@ const stopStreaming = () => {
 }
 
 .manage-btn:hover:not(:disabled) {
-  border-color: #c7d2fe;
-  color: #6366f1;
-  background: #f5f6ff;
+  border-color: var(--brand-border);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .manage-btn.active {
-  border-color: #6366f1;
-  color: #6366f1;
-  background: #eef2ff;
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .manage-btn:disabled {
@@ -737,20 +767,20 @@ const stopStreaming = () => {
   gap: 8px;
   margin-top: 10px;
   padding: 6px;
-  border: 1px solid #e6e8f5;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: linear-gradient(135deg, #f6f7ff, #faf9ff);
+  background: linear-gradient(135deg, var(--brand-soft), var(--bg-card));
 }
 
 .batch-all {
   height: 28px;
   margin-right: 0;
   padding: 0 10px 0 8px;
-  border: 1px solid #e3e6f3;
+  border: 1px solid var(--border-strong);
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-card);
   font-size: 13px;
-  color: #4b5563;
+  color: var(--text-2);
   transition:
     border-color 0.2s,
     color 0.2s,
@@ -758,14 +788,14 @@ const stopStreaming = () => {
 }
 
 .batch-all:hover {
-  border-color: #c7d2fe;
-  color: #6366f1;
+  border-color: var(--brand-border);
+  color: var(--brand);
 }
 
 .batch-all.is-active {
-  border-color: #6366f1;
-  background: #eef2ff;
-  color: #6366f1;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .batch-all :deep(.el-checkbox__label) {
@@ -779,7 +809,7 @@ const stopStreaming = () => {
   width: 16px;
   height: 16px;
   border-radius: 5px;
-  border-color: #d3d8e3;
+  border-color: var(--border-strong);
   transition:
     background-color 0.18s,
     border-color 0.18s;
@@ -793,13 +823,13 @@ const stopStreaming = () => {
 
 .batch-all:hover :deep(.el-checkbox__inner),
 .session-check:hover :deep(.el-checkbox__inner) {
-  border-color: #6366f1;
+  border-color: var(--brand);
 }
 
 .batch-all :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
 .batch-all :deep(.el-checkbox__input.is-indeterminate .el-checkbox__inner),
 .session-check :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
   border-color: transparent;
 }
 
@@ -812,9 +842,9 @@ const stopStreaming = () => {
 }
 
 .batch-delete.is-disabled {
-  background: #fff;
-  border-color: #e3e6f3;
-  color: #c2c8d3;
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--text-3);
 }
 
 .batch-enter-active,
@@ -850,7 +880,7 @@ const stopStreaming = () => {
   font-weight: 600;
   color: #fff;
   cursor: pointer;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
   transition:
     filter 0.2s,
     transform 0.1s;
@@ -879,14 +909,14 @@ const stopStreaming = () => {
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px 12px;
-  border-top: 1px solid #f2f4f8;
+  border-top: 1px solid var(--border);
   font-size: 12px;
-  color: #a8b0bd;
+  color: var(--text-3);
 }
 
 .sidebar-footer .footer-tip {
   font-size: 11px;
-  color: #c2c8d3;
+  color: var(--text-3);
 }
 
 .session-item {
@@ -901,20 +931,20 @@ const stopStreaming = () => {
 }
 
 .session-item:hover {
-  background: #f2f4f8;
+  background: var(--bg-soft);
 }
 
 .session-item.active {
-  background: #eef2ff;
+  background: var(--brand-soft);
 }
 
 .session-item.selected {
-  background: #f5f3ff;
-  box-shadow: inset 0 0 0 1px #d9d6fe;
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand-border);
 }
 
 .session-item.selected:hover {
-  background: #f0edff;
+  background: color-mix(in srgb, var(--brand) 16%, var(--bg-card));
 }
 
 .session-item.active::before {
@@ -925,11 +955,11 @@ const stopStreaming = () => {
   bottom: 10px;
   width: 3px;
   border-radius: 3px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 
 .session-icon {
-  color: #6366f1;
+  color: var(--brand);
   font-size: 16px;
   flex-shrink: 0;
 }
@@ -942,7 +972,7 @@ const stopStreaming = () => {
 .session-title {
   font-size: 13px;
   font-weight: 600;
-  color: #1f2329;
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -950,7 +980,7 @@ const stopStreaming = () => {
 
 .session-preview {
   font-size: 12px;
-  color: #8a919f;
+  color: var(--text-2);
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -963,11 +993,11 @@ const stopStreaming = () => {
   top: 50%;
   transform: translateY(-50%);
   font-size: 14px;
-  color: #f56c6c;
+  color: var(--el-color-danger);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.2s;
-  background: #fff;
+  background: var(--bg-card);
   border-radius: 50%;
   padding: 3px;
 }
@@ -978,7 +1008,7 @@ const stopStreaming = () => {
 
 .session-empty {
   text-align: center;
-  color: #a8b0bd;
+  color: var(--text-3);
   font-size: 12px;
   padding: 24px 0;
 }
@@ -989,7 +1019,7 @@ const stopStreaming = () => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #f5f7fb;
+  background: var(--bg-page);
 }
 
 .chat-header {
@@ -997,9 +1027,9 @@ const stopStreaming = () => {
   align-items: center;
   justify-content: space-between;
   padding: 12px 20px;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--bg-card) 90%, transparent);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid #eef0f4;
+  border-bottom: 1px solid var(--border);
 }
 
 .header-left {
@@ -1018,13 +1048,13 @@ const stopStreaming = () => {
   font-weight: 700;
   font-size: 14px;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 
 .header-title {
   font-size: 15px;
   font-weight: 700;
-  color: #1f2329;
+  color: var(--text-1);
 }
 
 .header-status {
@@ -1032,7 +1062,7 @@ const stopStreaming = () => {
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: #8a919f;
+  color: var(--text-2);
   margin-top: 2px;
 }
 
@@ -1040,8 +1070,8 @@ const stopStreaming = () => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+  background: var(--el-color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--el-color-success) 15%, transparent);
 }
 
 /* ============ 消息区 ============ */
@@ -1058,12 +1088,12 @@ const stopStreaming = () => {
 }
 
 .chat-messages::-webkit-scrollbar-thumb {
-  background: #d3d8e0;
+  background: var(--border-strong);
   border-radius: 6px;
 }
 
 .chat-messages::-webkit-scrollbar-thumb:hover {
-  background: #b8c0cc;
+  background: var(--text-3);
 }
 
 /* 空状态 */
@@ -1086,21 +1116,21 @@ const stopStreaming = () => {
   font-size: 26px;
   font-weight: 800;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--brand) 35%, transparent);
   animation: float 3s ease-in-out infinite;
 }
 
 .empty-title {
   font-size: 20px;
   font-weight: 700;
-  color: #1f2329;
+  color: var(--text-1);
   margin-top: 8px;
 }
 
 .empty-sub {
   font-size: 13px;
-  color: #8a919f;
+  color: var(--text-2);
 }
 
 .quick-asks {
@@ -1114,19 +1144,19 @@ const stopStreaming = () => {
 
 .quick-ask {
   padding: 8px 14px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border-strong);
   border-radius: 18px;
-  background: #fff;
-  color: #4b5563;
+  background: var(--bg-card);
+  color: var(--text-2);
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .quick-ask:hover {
-  border-color: #6366f1;
-  color: #6366f1;
-  background: #eef2ff;
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 @keyframes float {
@@ -1166,7 +1196,7 @@ const stopStreaming = () => {
 }
 
 .avatar.ai {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 
 .avatar.user {
@@ -1184,18 +1214,18 @@ const stopStreaming = () => {
   border-radius: 14px;
   line-height: 1.6;
   word-break: break-word;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--shadow-sm);
 }
 
 .message.user .bubble {
-  background: linear-gradient(135deg, #6366f1, #7c6cf5);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
   color: #fff;
   border-bottom-right-radius: 4px;
 }
 
 .message.ai .bubble {
-  background: #fff;
-  color: #1f2329;
+  background: var(--bg-card);
+  color: var(--text-1);
   border-bottom-left-radius: 4px;
 }
 
@@ -1254,21 +1284,21 @@ const stopStreaming = () => {
 
 .markdown-body :deep(th),
 .markdown-body :deep(td) {
-  border: 1px solid #dfe3ea;
+  border: 1px solid var(--border-strong);
   padding: 5px 10px;
 }
 
 .markdown-body :deep(blockquote) {
   margin: 8px 0;
   padding: 4px 12px;
-  border-left: 3px solid #c7d0fe;
-  color: #5b6472;
-  background: #f6f8fc;
+  border-left: 3px solid var(--brand-border);
+  color: var(--text-2);
+  background: var(--bg-soft);
   border-radius: 0 6px 6px 0;
 }
 
 .markdown-body :deep(:not(pre) > code) {
-  background: #eef1f6;
+  background: var(--bg-soft);
   color: #c2410c;
   padding: 1px 6px;
   border-radius: 5px;
@@ -1338,7 +1368,7 @@ const stopStreaming = () => {
 
 .message-time {
   font-size: 11px;
-  color: #a8b0bd;
+  color: var(--text-3);
   margin-top: 4px;
 }
 
@@ -1358,7 +1388,7 @@ const stopStreaming = () => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a5b4fc;
+  background: color-mix(in srgb, var(--brand) 60%, var(--bg-card));
   animation: thinking 1.4s infinite ease-in-out;
 }
 
@@ -1403,8 +1433,8 @@ const stopStreaming = () => {
 /* ============ 输入区 ============ */
 .chat-input {
   padding: 14px 20px 10px;
-  background: #fff;
-  border-top: 1px solid #eef0f4;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
 }
 
 .input-box {
@@ -1412,18 +1442,18 @@ const stopStreaming = () => {
   align-items: flex-end;
   gap: 12px;
   padding: 8px 8px 8px 14px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border-strong);
   border-radius: 16px;
-  background: #f8fafc;
+  background: var(--bg-soft);
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 
 .input-box:focus-within {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
-  background: #fff;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+  background: var(--bg-card);
 }
 
 .input-box :deep(.el-textarea__inner) {
@@ -1439,14 +1469,14 @@ const stopStreaming = () => {
 }
 
 .send-btn.stop {
-  background: #f56c6c;
-  border-color: #f56c6c;
+  background: var(--el-color-danger);
+  border-color: var(--el-color-danger);
 }
 
 .input-tips {
   text-align: center;
   font-size: 11px;
-  color: #b3bac5;
+  color: var(--text-3);
   margin-top: 8px;
 }
 </style>

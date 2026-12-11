@@ -1,10 +1,16 @@
 <template>
-  <aside class="custom-aside">
+  <aside class="custom-aside" :class="{ collapsed: settingStore.asideCollapsed }">
     <div class="aside-logo">
       <span class="logo-mark">M</span>
       <span class="logo-text">管理系统</span>
     </div>
-    <el-menu :default-active="activeIndex" class="custom-menu" @select="handleSelect" router>
+    <el-menu
+      :default-active="activeIndex"
+      class="custom-menu"
+      :collapse="settingStore.asideCollapsed"
+      @select="handleSelect"
+      router
+    >
       <menu-item v-for="menu in filteredMenuList" :key="menu.id" :menu="menu" />
     </el-menu>
   </aside>
@@ -17,7 +23,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #1f2531;
+  background: var(--aside-bg);
   transition: width 0.2s;
 }
 
@@ -28,7 +34,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 18px;
-  color: #fff;
+  color: var(--aside-text-active);
 }
 
 .logo-mark {
@@ -41,8 +47,8 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 800;
-  color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: var(--aside-text-active);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 
 .logo-text {
@@ -58,9 +64,9 @@
   padding: 8px 10px;
   border-right: none;
   --el-menu-bg-color: transparent;
-  --el-menu-text-color: #c5cad6;
-  --el-menu-active-color: #fff;
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.08);
+  --el-menu-text-color: var(--aside-text);
+  --el-menu-active-color: var(--aside-text-active);
+  --el-menu-hover-bg-color: var(--aside-hover-bg);
   --el-menu-item-height: 42px;
   --el-menu-sub-item-height: 40px;
 }
@@ -74,12 +80,12 @@
 
 :deep(.el-menu-item.is-active) {
   background: var(--brand);
-  color: #fff;
+  color: var(--aside-text-active);
   font-weight: 600;
 }
 
 :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
-  color: #fff;
+  color: var(--aside-text-active);
 }
 
 :deep(.el-menu-item .el-icon),
@@ -90,7 +96,7 @@
 
 /* 子菜单缩进交给 Element 自己算,这里只调深色背景 */
 :deep(.el-sub-menu .el-menu) {
-  background: #1a1f29;
+  background: var(--aside-sub-bg);
 }
 
 :deep(.el-sub-menu .el-menu-item) {
@@ -98,19 +104,40 @@
 }
 
 .custom-aside ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--aside-scroll-thumb);
+}
+
+/* 折叠态:宽度与 el-menu 折叠宽度一致,只留图标 */
+.custom-aside.collapsed {
+  width: 64px;
+}
+
+.custom-aside.collapsed .aside-logo {
+  justify-content: center;
+  padding: 0;
+}
+
+.custom-aside.collapsed .logo-text {
+  display: none;
+}
+
+.custom-aside.collapsed .custom-menu {
+  padding: 8px 4px;
 }
 </style>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import MenuItem from './MenuItem.vue'
 import { basePath as routerBasePath } from '@/router'
+import { useSettingStore } from '@/stores/setting'
 
 const router = useRouter()
+const route = useRoute()
+const settingStore = useSettingStore()
 const menuList = ref([])
-const activeIndex = ref(router.currentRoute.value.path || routerBasePath)
+const activeIndex = ref(route.path || routerBasePath)
 
 const filteredMenuList = computed(() => {
   const filterMenus = (menus) => {
@@ -130,6 +157,14 @@ const handleSelect = (index) => {
   activeIndex.value = index
   router.push(index)
 }
+
+// 下拉菜单、标签栏、浏览器前进后退都会改路由,高亮要跟着走,否则停在旧菜单上
+watch(
+  () => route.path,
+  (path) => {
+    activeIndex.value = path
+  },
+)
 
 onMounted(async () => {
   try {

@@ -1,12 +1,23 @@
 <template>
   <header class="custom-header">
     <div class="header-left">
+      <el-icon
+        class="icon-btn"
+        :title="settingStore.asideCollapsed ? '展开侧栏' : '折叠侧栏'"
+        @click="toggleAside"
+      >
+        <Expand v-if="settingStore.asideCollapsed" />
+        <Fold v-else />
+      </el-icon>
       <el-icon class="icon-btn" title="刷新当前页" @click="$emit('refresh')">
         <Refresh />
       </el-icon>
-      <Breadcrumb />
+      <Breadcrumb v-if="settingStore.showBreadcrumb" />
     </div>
     <div class="header-right">
+      <el-icon class="icon-btn" title="布局设置" @click="settingVisible = true">
+        <Setting />
+      </el-icon>
       <el-icon
         class="icon-btn"
         :title="isFullscreen ? '退出全屏' : '全屏'"
@@ -34,6 +45,8 @@
       </div>
     </div>
   </header>
+
+  <SettingDrawer :visible="settingVisible" @update:visible="settingVisible = $event" />
 
   <!-- 修改密码对话框 -->
   <el-dialog title="修改密码" v-model="dialogVisible" width="30%" :before-close="handleDialogClose">
@@ -79,7 +92,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 0 16px;
-  background: #fff;
+  background: var(--bg-card);
   border-bottom: 1px solid var(--border);
 }
 
@@ -91,8 +104,8 @@
 }
 
 .icon-btn {
-  font-size: 26px;
-  padding: 8px;
+  font-size: 30px;
+  padding: 6px;
   border-radius: 8px;
   color: var(--text-2);
   cursor: pointer;
@@ -151,7 +164,7 @@
   font-size: 13px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 </style>
 
@@ -161,15 +174,24 @@ import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import service from '@/utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDown, FullScreen, Refresh } from '@element-plus/icons-vue'
+import { ArrowDown, Expand, Fold, FullScreen, Refresh, Setting } from '@element-plus/icons-vue'
 import Breadcrumb from './Breadcrumb.vue'
+import SettingDrawer from './SettingDrawer.vue'
+import { useSettingStore } from '@/stores/setting'
 
 defineEmits(['refresh'])
 
 const authStore = useAuthStore()
 const router = useRouter()
+const settingStore = useSettingStore()
 
 const isFullscreen = ref(false)
+const settingVisible = ref(false)
+
+// 侧栏折叠:状态存 store,刷新后保持
+const toggleAside = () => {
+  settingStore.update({ asideCollapsed: !settingStore.asideCollapsed })
+}
 
 const syncFullscreen = () => {
   isFullscreen.value = !!document.fullscreenElement
