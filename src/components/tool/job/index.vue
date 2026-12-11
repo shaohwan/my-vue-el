@@ -2,7 +2,7 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
-        <el-form-item label="任务名称">
+        <el-form-item>
           <el-input
             v-model="queryForm.jobName"
             placeholder="请输入任务名称"
@@ -11,7 +11,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="任务组名">
+        <el-form-item>
           <el-select
             v-model="queryForm.jobGroup"
             placeholder="请选择任务组名"
@@ -23,7 +23,7 @@
             <el-option label="系统" value="SYSTEM" />
           </el-select>
         </el-form-item>
-        <el-form-item label="任务状态">
+        <el-form-item>
           <el-select
             v-model="queryForm.status"
             placeholder="请选择任务状态"
@@ -56,13 +56,13 @@
     <div class="table">
       <el-table :data="jobs" style="width: 100%" border @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" />
-        <el-table-column label="序号" width="80">
+        <el-table-column label="序号" width="80" align="center">
           <template #default="{ $index }">
             {{ (currentPage - 1) * pageSize + $index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="jobName" label="任务名称" />
-        <el-table-column label="任务组名">
+        <el-table-column prop="jobName" label="任务名称" align="center" />
+        <el-table-column label="任务组名" align="center">
           <template #default="{ row }">
             {{
               row.jobGroup.toLowerCase() === 'default'
@@ -73,20 +73,25 @@
             }}
           </template>
         </el-table-column>
-        <el-table-column label="执行方法" width="200">
+        <el-table-column label="执行方法" align="center">
           <template #default="{ row }">
             {{ row.beanName + '.' + row.method + '()' }}
           </template>
         </el-table-column>
-        <el-table-column prop="cronExpression" label="Cron表达式" show-overflow-tooltip />
-        <el-table-column label="任务状态" width="100">
+        <el-table-column
+          prop="cronExpression"
+          label="Cron表达式"
+          align="center"
+          show-overflow-tooltip
+        />
+        <el-table-column label="任务状态" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'">
               {{ row.status === 1 ? '正常' : '暂停' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="260">
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button size="small" type="info" @click="showEditDialog(row)" v-auth="'job:edit'"
               >修改</el-button
@@ -147,33 +152,37 @@
 .search {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
 }
+
 :deep(.el-drawer__header) {
   margin-bottom: 0px;
   margin-top: 0px;
 }
+
 :deep(.el-divider) {
   margin-bottom: 22px;
   margin-top: 0px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
   margin-left: 8px;
 }
+
 :deep(.search-input) {
   width: 200px;
 }
+
 :deep(.search-select) {
   width: 200px;
 }
+
 :deep(.el-pagination .el-input) {
   width: 80px;
 }

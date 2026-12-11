@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :title="title" v-model="visible" width="50%" draggable>
+  <el-dialog :title="title" v-model="visible" width="50%" draggable @close="handleClose">
     <el-form :model="formData" label-width="120px" :rules="rules" ref="formRef">
       <el-form-item label="用户名" prop="username">
         <el-input
@@ -99,6 +99,11 @@ watch(
     formData.value = { ...val }
   },
 )
+
+// 关闭时清掉校验状态,避免下次打开还留着红色提示
+const handleClose = () => {
+  formRef.value?.clearValidate()
+}
 
 // 保存表单
 const save = async () => {

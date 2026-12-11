@@ -2,10 +2,10 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
-        <el-form-item label="用户名">
+        <el-form-item>
           <el-input v-model="queryForm.username" placeholder="请输入用户名" @clear="handleSearch" />
         </el-form-item>
-        <el-form-item label="邮箱">
+        <el-form-item>
           <el-input v-model="queryForm.email" placeholder="请输入邮箱" @clear="handleSearch" />
         </el-form-item>
         <el-form-item>
@@ -33,19 +33,19 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="username" label="用户名" />
-        <el-table-column prop="realName" label="真实姓名" />
-        <el-table-column prop="email" label="邮箱" />
-        <el-table-column prop="phone" label="电话" />
-        <el-table-column label="启用状态">
+        <el-table-column prop="username" label="用户名" align="center" />
+        <el-table-column prop="realName" label="真实姓名" align="center" />
+        <el-table-column prop="email" label="邮箱" align="center" />
+        <el-table-column prop="phone" label="电话" align="center" />
+        <el-table-column label="启用状态" align="center">
           <template #default="{ row }">
             <el-tag :type="row.enabled ? 'success' : 'danger'">
               {{ row.enabled ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" />
-        <el-table-column label="操作" width="200">
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -93,18 +93,18 @@
 .search {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
-  margin-left: 8px; /* 按钮间距 */
+  margin-left: 8px;
+  /* 按钮间距 */
 }
 </style>
 

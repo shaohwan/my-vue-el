@@ -2,10 +2,10 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
-        <el-form-item label="岗位编码">
+        <el-form-item>
           <el-input v-model="queryForm.code" placeholder="请输入岗位编码" @clear="handleSearch" />
         </el-form-item>
-        <el-form-item label="岗位名称">
+        <el-form-item>
           <el-input v-model="queryForm.name" placeholder="请输入岗位名称" @clear="handleSearch" />
         </el-form-item>
         <el-form-item>
@@ -32,10 +32,10 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="code" label="岗位编码" />
-        <el-table-column prop="name" label="岗位名称" />
-        <el-table-column prop="createTime" label="创建时间" />
-        <el-table-column label="操作" width="200">
+        <el-table-column prop="code" label="岗位编码" align="center" />
+        <el-table-column prop="name" label="岗位名称" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -81,18 +81,18 @@
 .search {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
-  margin-left: 8px; /* 按钮间距 */
+  margin-left: 8px;
+  /* 按钮间距 */
 }
 </style>
 

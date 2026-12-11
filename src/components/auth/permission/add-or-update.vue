@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :title="title" v-model="visible" width="30%" draggable>
+  <el-dialog :title="title" v-model="visible" width="30%" draggable @close="handleClose">
     <el-form :model="formData" :rules="rules" ref="formRef" label-width="100px">
       <el-form-item label="权限名称" prop="name">
         <el-input v-model="formData.name" placeholder="请输入权限名称" />
@@ -17,7 +17,42 @@
         <el-input v-model="formData.code" placeholder="请输入权限编码" />
       </el-form-item>
       <el-form-item label="图标" v-if="formData.type === 0">
-        <el-input v-model="formData.icon" placeholder="请输入图标类名" />
+        <div class="icon-field">
+          <el-input
+            v-model="formData.icon"
+            placeholder="点击选择图标"
+            readonly
+            class="icon-input"
+            @click="iconDialogVisible = true"
+          >
+            <template #prefix>
+              <el-icon v-if="formData.icon">
+                <component :is="formData.icon" />
+              </el-icon>
+            </template>
+          </el-input>
+          <el-button v-if="formData.icon" @click="formData.icon = ''">清空</el-button>
+        </div>
+        <el-dialog v-model="iconDialogVisible" title="选择图标" width="760px" append-to-body>
+          <el-input v-model="keyword" placeholder="搜索图标名称" clearable />
+          <div class="icon-grid">
+            <div
+              v-for="name in filteredIcons"
+              :key="name"
+              class="icon-cell"
+              :class="{ active: name === formData.icon }"
+              @click="selectIcon(name)"
+            >
+              <el-icon :size="18">
+                <component :is="name" />
+              </el-icon>
+              <span class="icon-name">{{ name }}</span>
+            </div>
+          </div>
+          <template #footer>
+            <el-button @click="iconDialogVisible = false">取消</el-button>
+          </template>
+        </el-dialog>
       </el-form-item>
       <el-form-item label="父权限" prop="parentId">
         <el-tree-select
@@ -41,7 +76,8 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -102,9 +138,101 @@ const handleTypeChange = (type) => {
   formData.value.parentId = null
 }
 
+// 关闭时清掉校验状态,避免下次打开还留着红色提示
+const handleClose = () => {
+  formRef.value?.clearValidate()
+}
+
 // 保存表单
 const save = async () => {
   await formRef.value.validate()
   emit('save', formData.value)
 }
+
+// 图标选择:直接取 @element-plus/icons-vue 的导出名,它就是唯一权威来源,不用后端再维护一份
+const iconDialogVisible = ref(false)
+const keyword = ref('')
+const icons = Object.keys(ElementPlusIconsVue)
+  .filter((name) => /^[A-Z]/.test(name))
+  .sort()
+
+const filteredIcons = computed(() => {
+  const kw = keyword.value.trim().toLowerCase()
+  return kw ? icons.filter((name) => name.toLowerCase().includes(kw)) : icons
+})
+
+const selectIcon = (name) => {
+  formData.value.icon = name
+  iconDialogVisible.value = false
+}
 </script>
+
+<style scoped>
+.icon-field {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.icon-input {
+  flex: 1;
+}
+
+/* 只读输入框整块可点,点哪里都弹图标选择 */
+.icon-input,
+.icon-input :deep(.el-input__wrapper),
+.icon-input :deep(.el-input__inner) {
+  cursor: pointer;
+}
+
+/* 图标网格:固定宽度下自动排列,只允许纵向滚动 */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  max-height: 460px;
+  margin-top: 12px;
+  padding-right: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.icon-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 56px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.icon-cell:hover {
+  border-color: var(--brand-border);
+  background: var(--brand-soft);
+}
+
+.icon-cell.active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.icon-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-3);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

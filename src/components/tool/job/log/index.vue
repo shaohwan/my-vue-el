@@ -2,7 +2,7 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleQuery">
-        <el-form-item label="任务ID">
+        <el-form-item>
           <el-input
             v-model.number="queryForm.jobId"
             placeholder="请输入任务ID"
@@ -11,7 +11,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="任务名称">
+        <el-form-item>
           <el-input
             v-model="queryForm.jobName"
             placeholder="请输入任务名称"
@@ -20,7 +20,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="任务组名">
+        <el-form-item>
           <el-select
             v-model="queryForm.jobGroup"
             placeholder="请选择任务组名"
@@ -29,7 +29,7 @@
             class="search-select"
           >
             <el-option label="默认" value="default" />
-            <el-option label="系统" value="systeM" />
+            <el-option label="系统" value="system" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -40,9 +40,9 @@
     </div>
     <div class="table">
       <el-table :data="logs" style="width: 100%" border>
-        <el-table-column prop="jobId" label="任务ID" width="100" />
-        <el-table-column prop="jobName" label="任务名称" width="150" />
-        <el-table-column label="任务组名" width="100">
+        <el-table-column prop="jobId" label="任务ID" align="center" />
+        <el-table-column prop="jobName" label="任务名称" align="center" />
+        <el-table-column label="任务组名" align="center">
           <template #default="{ row }">
             {{
               row.jobGroup.toLowerCase() === 'default'
@@ -53,25 +53,25 @@
             }}
           </template>
         </el-table-column>
-        <el-table-column label="执行方法" width="200">
+        <el-table-column label="执行方法" align="center">
           <template #default="{ row }">
             {{ row.beanName + '.' + row.method + '()' }}
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column label="状态" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
               {{ row.status === 1 ? '正常' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="times" label="时长(ms)" width="120" />
-        <el-table-column prop="createTime" label="执行时间" width="180" />
-        <el-table-column label="操作">
+        <el-table-column prop="times" label="时长(ms)" align="center" />
+        <el-table-column prop="createTime" label="执行时间" align="center" />
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button
               size="small"
-              type="info"
+              type="primary"
               @click="showDetailDialog(row)"
               v-auth="'job:log:view'"
             >
@@ -175,25 +175,27 @@ fetchLogs()
 .search {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
   margin-left: 8px;
 }
+
 :deep(.search-input) {
   width: 200px;
 }
+
 :deep(.search-select) {
   width: 200px;
 }
+
 :deep(.el-pagination .el-input) {
   width: 80px;
 }

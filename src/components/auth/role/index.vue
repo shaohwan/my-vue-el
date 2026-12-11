@@ -2,7 +2,7 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
-        <el-form-item label="角色名称">
+        <el-form-item>
           <el-input v-model="queryForm.name" placeholder="请输入角色名称" @clear="handleSearch" />
         </el-form-item>
         <el-form-item>
@@ -23,10 +23,10 @@
     <div class="table">
       <el-table :data="roles" style="width: 100%" border @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="name" label="角色名称" />
-        <el-table-column prop="description" label="描述" />
-        <el-table-column prop="createTime" label="创建时间" />
-        <el-table-column label="操作" width="200">
+        <el-table-column prop="name" label="角色名称" align="center" />
+        <el-table-column prop="description" label="描述" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -74,18 +74,18 @@
 .search {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
-  margin-left: 8px; /* 按钮间距 */
+  margin-left: 8px;
+  /* 按钮间距 */
 }
 </style>
 

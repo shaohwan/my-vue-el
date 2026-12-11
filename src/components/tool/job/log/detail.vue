@@ -58,14 +58,17 @@
   padding: 20px;
   color: #999;
 }
+
 .params-textarea {
   width: 100%;
 }
+
 :deep(.params-textarea .el-textarea__inner) {
   background-color: #f5f7fa;
   color: #606266;
   cursor: default;
 }
+
 :deep(.el-descriptions__cell) {
   vertical-align: top;
 }
@@ -91,25 +94,29 @@ const emit = defineEmits(['update:visible'])
 const dialogVisible = ref(props.visible)
 const log = ref(null)
 
+// 序号防止过期响应覆盖新数据
+let requestSeq = 0
+
+const fetchLogDetail = async (logId) => {
+  const seq = ++requestSeq
+  log.value = null // 清空数据，显示加载中
+  const response = await service.get(`/api/schedule/log/${logId}`)
+  if (seq === requestSeq) log.value = response
+}
+
+// 弹窗懒渲染,首次挂载时 visible 已是 true,必须 immediate 否则首次打开不加载
 watch(
-  () => props.visible,
-  (newVal) => {
-    dialogVisible.value = newVal
-    if (newVal) {
-      fetchLogDetail()
-    }
+  () => [props.visible, props.logId],
+  ([visible, logId]) => {
+    dialogVisible.value = visible
+    if (visible && logId != null) fetchLogDetail(logId)
   },
+  { immediate: true },
 )
 
 watch(dialogVisible, (newVal) => {
   emit('update:visible', newVal)
 })
-
-const fetchLogDetail = async () => {
-  log.value = null // 清空数据，显示加载中
-  const response = await service.get(`/api/schedule/log/${props.logId}`)
-  log.value = response
-}
 
 const handleClose = () => {
   dialogVisible.value = false

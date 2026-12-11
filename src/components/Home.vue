@@ -1,44 +1,35 @@
 <template>
-  <div class="common-layout">
-    <el-container direction="vertical" class="full-height">
-      <AppHeader />
-      <el-container class="content-container">
-        <AppAside />
-        <el-container direction="vertical" class="main-footer-container">
-          <AppMain />
-          <AppFooter />
-        </el-container>
-      </el-container>
-    </el-container>
+  <div class="app-layout">
+    <AppAside />
+    <div class="app-main">
+      <AppHeader @refresh="refreshKey++" />
+      <AppMain :refresh-key="refreshKey" />
+      <AppFooter />
+    </div>
   </div>
 </template>
 
 <style scoped>
-.common-layout {
-  position: absolute;
-  inset: 0;
-  background: #fff;
-}
-.full-height {
+.app-layout {
   height: 100%;
+  display: flex;
+  background: var(--bg-page);
 }
-.content-container {
+
+.app-main {
   flex: 1;
-  overflow: hidden;
-}
-.main-footer-container {
-  flex: 1;
-  margin: 8px;
-}
-:deep(.el-main) {
-  flex: 1;
-  overflow: auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 </style>
 
 <script setup>
+import { ref } from 'vue'
 import AppHeader from './layout/Header.vue'
 import AppAside from './layout/Aside.vue'
 import AppMain from './layout/Main.vue'
 import AppFooter from './layout/Footer.vue'
+
+const refreshKey = ref(0)
 </script>

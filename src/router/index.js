@@ -81,7 +81,7 @@ const resetRoutes = () => {
 
 // 添加动态路由
 const addDynamicRoutes = (menuList, parentPath = currentBasePath) => {
-  const routes = generateRoutes(menuList, parentPath)
+  const routes = generateRoutes(menuList, parentPath, [], collectPermissions(menuList))
   routes.forEach((route) => {
     if (!router.hasRoute(route.name)) {
       router.addRoute('Home', route)
@@ -90,9 +90,8 @@ const addDynamicRoutes = (menuList, parentPath = currentBasePath) => {
 }
 
 // 生成路由
-const generateRoutes = (menuList, parentPath, parentBreadcrumb = []) =>
+const generateRoutes = (menuList, parentPath, parentBreadcrumb = [], permissions = []) =>
   menuList.flatMap((menu) => {
-    const permissions = collectPermissions(menu)
     const routes = []
     if (menu.type === 0 && menu.url?.trim()) {
       const url = menu.url.replace(/^\/+|\/+$/g, '')
@@ -123,17 +122,21 @@ const generateRoutes = (menuList, parentPath, parentBreadcrumb = []) =>
           path: menu.url?.trim() ? `/${menu.url.replace(/^\/+|\/+$/g, '')}` : '',
         },
       ]
-      routes.push(...generateRoutes(menu.children, parentPath, newParentBreadcrumb))
+      routes.push(...generateRoutes(menu.children, parentPath, newParentBreadcrumb, permissions))
     }
     return routes
   })
 
-// 收集权限
-const collectPermissions = (menu) => {
-  const permissions = menu.code ? [menu.code] : []
-  if (menu.children?.length) {
-    permissions.push(...menu.children.flatMap(collectPermissions))
+// 收集整棵菜单树的权限码,权限码挂在哪个父节点下都不影响按钮显示
+const collectPermissions = (menuList) => {
+  const permissions = []
+  const walk = (nodes) => {
+    nodes.forEach((node) => {
+      if (node.code) permissions.push(node.code)
+      if (node.children?.length) walk(node.children)
+    })
   }
+  walk(menuList)
   return [...new Set(permissions)]
 }
 

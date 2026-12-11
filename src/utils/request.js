@@ -102,14 +102,16 @@ service.interceptors.response.use(
 const parseSseFrame = (frame) => {
   if (!frame) return ''
   // 不能对整帧 trim:代码缩进常常就是一个纯空格分块或行尾空格,trim 会把它们当空白吞掉
-  return frame
-    .split('\n')
-    // 非 data: 行(帧尾换行、event: 等)直接丢弃,不会被误当成换行插进正文
-    .filter((line) => line.startsWith('data:'))
-    // 后端 SSE 发的是 "data:xxx"(冒号后无空格),不能剥离子串前导空格,
-    // 否则增量分块 " Boot" 会变成 "Boot",代码缩进与单词都会粘连
-    .map((line) => line.slice(5))
-    .join('\n')
+  return (
+    frame
+      .split('\n')
+      // 非 data: 行(帧尾换行、event: 等)直接丢弃,不会被误当成换行插进正文
+      .filter((line) => line.startsWith('data:'))
+      // 后端 SSE 发的是 "data:xxx"(冒号后无空格),不能剥离子串前导空格,
+      // 否则增量分块 " Boot" 会变成 "Boot",代码缩进与单词都会粘连
+      .map((line) => line.slice(5))
+      .join('\n')
+  )
 }
 
 // 流式请求方法
@@ -117,7 +119,7 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
   const authStore = useAuthStore()
   if (!authStore.accessToken) {
     onError?.('请先登录')
-    return () => { }
+    return () => {}
   }
 
   const controller = new AbortController()
@@ -129,7 +131,7 @@ service.stream = function (url, data, { onMessage, onError, onDone } = {}) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${authStore.accessToken}`,
+      Authorization: `Bearer ${authStore.accessToken}`,
     },
     body: JSON.stringify(data),
     signal,

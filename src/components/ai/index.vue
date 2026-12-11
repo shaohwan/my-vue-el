@@ -9,8 +9,12 @@
             </el-icon>
             新建会话
           </button>
-          <button class="manage-btn" :class="{ active: manageMode }" :disabled="!sessions.length"
-            @click="toggleManageMode">
+          <button
+            class="manage-btn"
+            :class="{ active: manageMode }"
+            :disabled="!sessions.length"
+            @click="toggleManageMode"
+          >
             <el-icon>
               <Operation />
             </el-icon>
@@ -19,18 +23,23 @@
         </div>
         <transition name="batch">
           <div v-if="manageMode && sessions.length" class="batch-bar">
-            <el-checkbox class="batch-all" :class="{ 'is-active': allSelected }" :model-value="allSelected"
-              :indeterminate="selectedIds.length > 0 && !allSelected" @change="toggleSelectAll">
+            <el-checkbox
+              class="batch-all"
+              :class="{ 'is-active': allSelected }"
+              :model-value="allSelected"
+              :indeterminate="selectedIds.length > 0 && !allSelected"
+              @change="toggleSelectAll"
+            >
               {{ allSelected ? '取消全选' : '全选' }}
             </el-checkbox>
-            <span class="batch-count">
-              <template v-if="selectedIds.length">
-                已选 <b>{{ selectedIds.length }}</b> / {{ sessions.length }}
-              </template>
-              <template v-else>未选择</template>
-            </span>
-            <el-button class="batch-delete" type="danger" size="small" round :disabled="!selectedIds.length"
-              @click="deleteSessions(selectedIds)">
+            <el-button
+              class="batch-delete"
+              type="danger"
+              size="small"
+              round
+              :disabled="!selectedIds.length"
+              @click="deleteSessions(selectedIds)"
+            >
               <el-icon>
                 <Delete />
               </el-icon>
@@ -41,12 +50,22 @@
       </div>
 
       <div class="session-list">
-        <div v-for="s in sessions" :key="s.id" :class="[
-          'session-item',
-          { active: s.id === currentSessionId, selected: selectedIds.includes(s.id) },
-        ]" @click="onSessionClick(s.id)">
-          <el-checkbox v-if="manageMode" class="session-check" :model-value="selectedIds.includes(s.id)" @click.stop
-            @change="toggleSelect(s.id)" />
+        <div
+          v-for="s in sessions"
+          :key="s.id"
+          :class="[
+            'session-item',
+            { active: s.id === currentSessionId, selected: selectedIds.includes(s.id) },
+          ]"
+          @click="onSessionClick(s.id)"
+        >
+          <el-checkbox
+            v-if="manageMode"
+            class="session-check"
+            :model-value="selectedIds.includes(s.id)"
+            @click.stop
+            @change="toggleSelect(s.id)"
+          />
           <el-icon class="session-icon">
             <ChatDotRound />
           </el-icon>
@@ -108,8 +127,11 @@
           <div class="bubble-wrap">
             <div class="bubble">
               <!-- AI 回复走 Markdown 渲染;用户消息用纯文本,避免块间换行多出空行 -->
-              <div v-if="msg.role === 'ai'" class="message-content markdown-body" v-html="renderMarkdown(msg.content)">
-              </div>
+              <div
+                v-if="msg.role === 'ai'"
+                class="message-content markdown-body"
+                v-html="renderMarkdown(msg.content)"
+              ></div>
               <div v-else class="message-content">{{ msg.content }}</div>
             </div>
             <div v-if="msg.time" class="message-time">{{ msg.time }}</div>
@@ -120,9 +142,7 @@
           <div class="avatar ai">AI</div>
           <div class="bubble-wrap">
             <div class="bubble">
-              <div class="thinking">
-                <span></span><span></span><span></span>
-              </div>
+              <div class="thinking"><span></span><span></span><span></span></div>
             </div>
           </div>
         </div>
@@ -130,11 +150,24 @@
 
       <div class="chat-input">
         <div class="input-box">
-          <el-input ref="inputRef" v-model="inputMessage" type="textarea" :rows="1"
-            :autosize="{ minRows: 1, maxRows: 6 }" resize="none" placeholder="输入消息，Enter 发送，Shift + Enter 换行"
-            @keydown.enter.exact.prevent="sendMessage()" />
-          <el-button v-if="!streaming" class="send-btn" type="primary" circle :disabled="!inputMessage.trim()"
-            @click="sendMessage()">
+          <el-input
+            ref="inputRef"
+            v-model="inputMessage"
+            type="textarea"
+            :rows="1"
+            :autosize="{ minRows: 1, maxRows: 6 }"
+            resize="none"
+            placeholder="输入消息，Enter 发送，Shift + Enter 换行"
+            @keydown.enter.exact.prevent="sendMessage()"
+          />
+          <el-button
+            v-if="!streaming"
+            class="send-btn"
+            type="primary"
+            circle
+            :disabled="!inputMessage.trim()"
+            @click="sendMessage()"
+          >
             <el-icon>
               <Promotion />
             </el-icon>
@@ -160,7 +193,14 @@ const sessionBuffers = {}
 import { ref, computed, onMounted, nextTick } from 'vue'
 import service from '@/utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, Plus, ChatDotRound, Promotion, VideoPause, Operation } from '@element-plus/icons-vue'
+import {
+  Delete,
+  Plus,
+  ChatDotRound,
+  Promotion,
+  VideoPause,
+  Operation,
+} from '@element-plus/icons-vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import hljs from 'highlight.js'
@@ -381,7 +421,7 @@ const deleteSessions = (ids) => {
       manageMode.value = false
       ElMessage.success('删除成功')
     })
-    .catch(() => { })
+    .catch(() => {})
 }
 
 const deleteSession = (id) => deleteSessions([id])
@@ -459,7 +499,7 @@ const clearCurrentSession = () => {
       }
       ElMessage.success('已清空')
     })
-    .catch(() => { })
+    .catch(() => {})
 }
 
 // Markdown 渲染:代码块专用显示框(语言标签 + 复制按钮 + 语法高亮)
@@ -493,10 +533,12 @@ const normalizeMarkdown = (text) => {
         return line
       }
       if (inFence) return line
-      return line
-        .replace(/^( {0,3})(#{1,6})(?!#)(\S.*)$/, '$1$2 $3')
-        // 去掉标题尾部多写的 ###;前面是字母/数字时不动,避免误删 "C#" 这类标题
-        .replace(/^( {0,3}#{1,6} .*?)(?<![A-Za-z0-9])#+$/, '$1')
+      return (
+        line
+          .replace(/^( {0,3})(#{1,6})(?!#)(\S.*)$/, '$1$2 $3')
+          // 去掉标题尾部多写的 ###;前面是字母/数字时不动,避免误删 "C#" 这类标题
+          .replace(/^( {0,3}#{1,6} .*?)(?<![A-Za-z0-9])#+$/, '$1')
+      )
     })
     .join('\n')
 }
@@ -563,7 +605,8 @@ const sendMessage = async (preset) => {
     },
     onError: (err) => {
       // 流异常中断时服务端同样不落库,先把已收到的半截内容补写回 Redis
-      if (buf.aiMessage?.content) syncInterruptedTurn(sid, buf.lastUserMessage, buf.aiMessage.content)
+      if (buf.aiMessage?.content)
+        syncInterruptedTurn(sid, buf.lastUserMessage, buf.aiMessage.content)
       ensureAiMessage(buf, sid)
       if (!buf.aiMessage.content) {
         buf.aiMessage.content = `抱歉，出现了错误: ${err.message || err}`
@@ -625,8 +668,9 @@ const stopStreaming = () => {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
   background: #f5f7fb;
 }
 
@@ -663,7 +707,10 @@ const stopStreaming = () => {
   font-size: 13px;
   color: #5b6475;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background-color 0.2s;
 }
 
 .manage-btn:hover:not(:disabled) {
@@ -686,6 +733,7 @@ const stopStreaming = () => {
 .batch-bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-top: 10px;
   padding: 6px;
@@ -703,7 +751,10 @@ const stopStreaming = () => {
   background: #fff;
   font-size: 13px;
   color: #4b5563;
-  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background-color 0.2s;
 }
 
 .batch-all:hover {
@@ -729,7 +780,9 @@ const stopStreaming = () => {
   height: 16px;
   border-radius: 5px;
   border-color: #d3d8e3;
-  transition: background-color 0.18s, border-color 0.18s;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s;
 }
 
 .batch-all :deep(.el-checkbox__inner::after),
@@ -750,21 +803,6 @@ const stopStreaming = () => {
   border-color: transparent;
 }
 
-.batch-count {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: #8a919f;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.batch-count b {
-  color: #6366f1;
-  font-weight: 700;
-}
-
 .batch-delete {
   flex-shrink: 0;
   height: 28px;
@@ -781,7 +819,9 @@ const stopStreaming = () => {
 
 .batch-enter-active,
 .batch-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
 }
 
 .batch-enter-from,
@@ -811,7 +851,9 @@ const stopStreaming = () => {
   color: #fff;
   cursor: pointer;
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  transition: filter 0.2s, transform 0.1s;
+  transition:
+    filter 0.2s,
+    transform 0.1s;
 }
 
 .new-session-btn:hover {
@@ -1088,7 +1130,6 @@ const stopStreaming = () => {
 }
 
 @keyframes float {
-
   0%,
   100% {
     transform: translateY(0);
@@ -1334,7 +1375,6 @@ const stopStreaming = () => {
 }
 
 @keyframes thinking {
-
   0%,
   60%,
   100% {
@@ -1375,7 +1415,9 @@ const stopStreaming = () => {
   border: 1px solid #e3e7ef;
   border-radius: 16px;
   background: #f8fafc;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .input-box:focus-within {

@@ -1,26 +1,45 @@
 <template>
-  <el-breadcrumb separator=">">
+  <el-breadcrumb class="header-breadcrumb" separator="/">
     <el-breadcrumb-item
       v-for="(item, index) in breadcrumbItems"
-      :key="item.path"
-      :to="index === breadcrumbItems.length - 1 ? null : item.path"
+      :key="item.path || item.title"
+      :to="index === breadcrumbItems.length - 1 || !item.path ? null : item.path"
     >
       {{ item.title }}
     </el-breadcrumb-item>
   </el-breadcrumb>
 </template>
 
-<style scoped></style>
+<style scoped>
+.header-breadcrumb {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+:deep(.el-breadcrumb__inner) {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+:deep(.el-breadcrumb__inner.is-link) {
+  color: var(--text-2);
+}
+
+:deep(.el-breadcrumb__inner.is-link:hover) {
+  color: var(--brand);
+}
+
+:deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+  color: var(--text-1);
+  font-weight: 600;
+}
+</style>
 
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-// 获取当前路由
 const router = useRouter()
 
-// 从当前路由的 meta.breadcrumb 获取面包屑数据
-const breadcrumbItems = computed(() => {
-  return router.currentRoute.value.meta?.breadcrumb || []
-})
+const breadcrumbItems = computed(() => router.currentRoute.value.meta?.breadcrumb || [])
 </script>

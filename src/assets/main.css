@@ -1,35 +1,311 @@
 @import './base.css';
 
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+/* Element Plus 主题:统一主色、圆角、字号与边框 */
+:root {
+  --el-color-primary: #6366f1;
+  --el-color-primary-light-3: #818cf8;
+  --el-color-primary-light-5: #a5b4fc;
+  --el-color-primary-light-7: #c7d2fe;
+  --el-color-primary-light-8: #e0e7ff;
+  --el-color-primary-light-9: #eef2ff;
+  --el-color-primary-dark-2: #4f46e5;
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 16px;
+  --el-font-size-base: 14px;
+  --el-text-color-primary: #1f2329;
+  --el-text-color-regular: #4b5563;
+  --el-text-color-secondary: #8a919f;
+  --el-border-color: #e3e7ef;
+  --el-border-color-light: #eef0f4;
+  --el-border-color-lighter: #f2f4f8;
 }
 
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+/* 按钮 */
+.el-button {
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.1s;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+.el-button:not(.is-disabled):active {
+  transform: scale(0.98);
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+.el-button--primary:not(.is-disabled) {
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.28);
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+.el-button--primary:not(.is-disabled):hover {
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.36);
+}
+
+/* 输入框描边与焦点效果沿用 Element Plus 默认 */
+
+.el-input__inner::placeholder,
+.el-textarea__inner::placeholder {
+  color: #b4b9c4;
+}
+
+.el-textarea__inner {
+  padding: 8px 12px;
+  line-height: 1.6;
+  font-family: inherit;
+}
+
+.el-checkbox__inner {
+  border-radius: 5px;
+}
+
+.el-radio-button__inner:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.el-radio-button__inner:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+/* 表格 */
+.el-table {
+  border-radius: 10px;
+  --el-table-header-bg-color: #f8fafc;
+  --el-table-header-text-color: #5b6475;
+  --el-table-row-hover-bg-color: #f6f7ff;
+}
+
+/* 表头与单元格统一内边距和字号,各页面不再单独覆盖 */
+.el-table th.el-table__cell,
+.el-table td.el-table__cell {
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.el-table th.el-table__cell {
+  background: #f8fafc;
+  color: #5b6475;
+  font-weight: 600;
+}
+
+/* 表格内的操作按钮改成纯文字 */
+.el-table .el-button--small {
+  height: auto;
+  padding: 0;
+  font-size: 14px;
+  --el-button-bg-color: transparent;
+  --el-button-border-color: transparent;
+  --el-button-hover-bg-color: transparent;
+  --el-button-hover-border-color: transparent;
+  --el-button-active-bg-color: transparent;
+  --el-button-active-border-color: transparent;
+}
+
+.el-table .el-button--small:active {
+  transform: none;
+}
+
+/* 文字按钮不带阴影 */
+.el-table .el-button--small,
+.el-table .el-button--small:not(.is-disabled):hover {
+  box-shadow: none;
+}
+
+.el-table .el-button--small.el-button--primary {
+  --el-button-text-color: var(--el-color-primary);
+  --el-button-hover-text-color: var(--el-color-primary);
+}
+
+.el-table .el-button--small.el-button--success {
+  --el-button-text-color: var(--el-color-success);
+  --el-button-hover-text-color: var(--el-color-success);
+}
+
+.el-table .el-button--small.el-button--warning {
+  --el-button-text-color: var(--el-color-warning);
+  --el-button-hover-text-color: var(--el-color-warning);
+}
+
+.el-table .el-button--small.el-button--info {
+  --el-button-text-color: var(--el-color-info);
+  --el-button-hover-text-color: var(--el-color-info);
+}
+
+.el-table .el-button--small.el-button--danger {
+  --el-button-text-color: var(--el-color-danger);
+  --el-button-hover-text-color: var(--el-color-danger);
+}
+
+.el-table .el-button--small.is-disabled {
+  --el-button-disabled-text-color: var(--el-text-color-placeholder);
+  --el-button-disabled-bg-color: transparent;
+  --el-button-disabled-border-color: transparent;
+}
+
+/* 业务页容器:搜索区与表格区各自成卡片 */
+.search,
+.table {
+  padding: 16px !important;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.search {
+  margin-bottom: 12px;
+}
+
+/* el-form--inline 默认是 inline 布局,row-gap 无效,需改成 flex 容器换行才留间距 */
+.search .el-form--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 12px;
+}
+
+.search .el-form-item {
+  margin-bottom: 0;
+}
+
+/* 表单项不压缩,放不下就整体换到下一行 */
+.search .el-form--inline .el-form-item {
+  flex-shrink: 0;
+}
+
+/* 同一表单项内(如按钮组)换行时的行间距 */
+.search .el-form-item__content {
+  row-gap: 8px;
+}
+
+/* 其它整页容器 */
+.profile-container {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.chat-container {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 卡片 / 弹窗 / 下拉 / 标签 */
+.el-card {
+  border-radius: 14px;
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.el-dialog {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  margin-right: 0;
+  padding: 14px 20px 8px;
+}
+
+.el-dialog__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.el-dialog__headerbtn {
+  top: 12px;
+  right: 14px;
+}
+
+.el-dialog__body {
+  padding: 12px 20px 8px;
+}
+
+.el-dialog__footer {
+  padding: 8px 20px 14px;
+}
+
+.el-message-box {
+  border-radius: 14px;
+}
+
+.el-dropdown-menu {
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.el-dropdown-menu__item {
+  border-radius: 6px;
+}
+
+.el-tag {
+  border-radius: 6px;
+}
+
+/* 表单 */
+.el-form-item {
+  margin-bottom: 20px;
+}
+
+.el-form-item__label {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+/* 树形 */
+.el-tree {
+  --el-tree-node-hover-bg-color: var(--bg-soft);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.el-tree-node__content {
+  height: 34px;
+  border-radius: 8px;
+}
+
+.el-tree-node.is-current > .el-tree-node__content {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.el-tree-node__label {
+  font-size: 13px;
+}
+
+.el-tree-node__expand-icon {
+  color: var(--text-3);
+}
+
+.el-tree .el-checkbox {
+  margin-right: 6px;
+}
+
+/* 表单里的权限树:不加外框,自然展开不出现滚动条 */
+.custom-tree {
+  padding: 0;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d3d8e0;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b8c0cc;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

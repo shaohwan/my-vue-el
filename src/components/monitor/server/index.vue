@@ -129,30 +129,32 @@
 .monitor-server {
   padding: 8px;
 }
+
 .monitor-server .box-card {
   margin-bottom: 18px;
 }
+
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .card-header span {
   font-size: 16px;
   font-weight: bold;
 }
+
 :deep(.el-descriptions__label) {
   width: 120px !important;
   font-size: 14px;
 }
+
 :deep(.el-descriptions__content) {
   width: 380px !important;
   font-size: 14px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-button + .el-button) {
   margin-left: 8px;
 }

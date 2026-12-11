@@ -2,7 +2,7 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
-        <el-form-item label="文件名">
+        <el-form-item>
           <el-input
             v-model="queryForm.name"
             placeholder="请输入文件名"
@@ -11,7 +11,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="存储平台">
+        <el-form-item>
           <el-input
             v-model="queryForm.platform"
             placeholder="请输入存储平台"
@@ -49,21 +49,21 @@
     <div class="table">
       <el-table :data="files" style="width: 100%" border @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" />
-        <el-table-column label="序号" width="80">
+        <el-table-column label="序号" width="80" align="center">
           <template #default="{ $index }">
             {{ (currentPage - 1) * pageSize + $index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="文件名" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="platform" label="存储平台" width="120" />
-        <el-table-column prop="size" label="文件大小" width="120">
+        <el-table-column prop="name" label="文件名" align="center" show-overflow-tooltip />
+        <el-table-column prop="platform" label="存储平台" width="120" align="center" />
+        <el-table-column prop="size" label="文件大小" width="120" align="center">
           <template #default="{ row }">
             {{ formatFileSize(row.size) }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="上传时间" width="180" />
-        <el-table-column prop="url" label="文件地址" min-width="160" show-overflow-tooltip />
-        <el-table-column label="操作" width="180">
+        <el-table-column prop="createTime" label="上传时间" width="180" align="center" />
+        <el-table-column prop="url" label="文件地址" align="center" show-overflow-tooltip />
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -102,22 +102,23 @@
 .search {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
   margin-left: 8px;
 }
+
 :deep(.search-input) {
   width: 200px;
 }
+
 :deep(.el-pagination .el-input) {
   width: 80px;
 }

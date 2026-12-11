@@ -1,14 +1,16 @@
 <template>
-  <el-footer class="custom-footer">© 2025 管理系统 | Powered by daniel</el-footer>
+  <footer class="custom-footer">© 2026 管理系统 · Powered by Daniel</footer>
 </template>
 
 <style scoped>
 .custom-footer {
-  height: 40px;
-  color: #666;
-  text-align: center;
-  line-height: 40px;
-  font-size: 14px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-3);
 }
 </style>
 

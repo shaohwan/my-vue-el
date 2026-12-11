@@ -1,12 +1,27 @@
 <template>
-  <el-header class="custom-header">
-    <div class="header-content">
-      <span class="logo">管理系统</span>
+  <header class="custom-header">
+    <div class="header-left">
+      <el-icon class="icon-btn" title="刷新当前页" @click="$emit('refresh')">
+        <Refresh />
+      </el-icon>
+      <Breadcrumb />
+    </div>
+    <div class="header-right">
+      <el-icon
+        class="icon-btn"
+        :title="isFullscreen ? '退出全屏' : '全屏'"
+        @click="toggleFullscreen"
+      >
+        <FullScreen />
+      </el-icon>
       <div class="user-menu" v-if="authStore.isLoggedIn">
         <el-dropdown trigger="click" @command="handleDropdownCommand">
           <span class="user-trigger">
             <span class="avatar-circle">{{ getFirstLetter(authStore.username) }}</span>
-            <i class="el-icon-arrow-down"></i>
+            <span class="user-name">{{ authStore.username }}</span>
+            <el-icon class="caret">
+              <ArrowDown />
+            </el-icon>
           </span>
           <template #dropdown>
             <el-dropdown-menu>
@@ -18,7 +33,7 @@
         </el-dropdown>
       </div>
     </div>
-  </el-header>
+  </header>
 
   <!-- 修改密码对话框 -->
   <el-dialog title="修改密码" v-model="dialogVisible" width="30%" :before-close="handleDialogClose">
@@ -57,60 +72,119 @@
 
 <style scoped>
 .custom-header {
-  background: #2c3e50;
-  color: #fff;
-  padding: 0 16px;
-  height: 48px;
-  line-height: 48px;
-}
-.header-content {
+  height: 56px;
+  flex-shrink: 0;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
 }
-.logo {
-  font-size: 16px;
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
+
+.icon-btn {
+  font-size: 26px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--bg-soft);
+  color: var(--brand);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .user-menu {
   display: flex;
   align-items: center;
 }
+
 .user-trigger {
-  font-size: 14px;
-  cursor: pointer;
-  color: #fff;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
 }
+
 .user-trigger:hover {
-  color: #409eff;
+  background: var(--bg-soft);
 }
-.el-icon-arrow-down {
+
+.user-name {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.caret {
   font-size: 12px;
+  color: var(--text-3);
 }
+
 .avatar-circle {
-  width: 33px;
-  height: 33px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background-color: #409eff; /* 蓝色背景，可根据需要调整 */
-  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
 }
 </style>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import service from '@/utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown, FullScreen, Refresh } from '@element-plus/icons-vue'
+import Breadcrumb from './Breadcrumb.vue'
+
+defineEmits(['refresh'])
 
 const authStore = useAuthStore()
 const router = useRouter()
+
+const isFullscreen = ref(false)
+
+const syncFullscreen = () => {
+  isFullscreen.value = !!document.fullscreenElement
+}
+
+const toggleFullscreen = () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen()
+  } else {
+    document.documentElement.requestFullscreen()
+  }
+}
+
+onMounted(() => document.addEventListener('fullscreenchange', syncFullscreen))
+onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFullscreen))
 
 // 获取用户名首字母并转换为大写
 const getFirstLetter = (username) => {

@@ -26,6 +26,14 @@
             </span>
           </template>
         </el-table-column>
+        <el-table-column label="图标" align="center" width="70">
+          <template #default="{ row }">
+            <el-icon v-if="row.icon" :size="18">
+              <component :is="row.icon" />
+            </el-icon>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column label="类型" align="center">
           <template #default="{ row }">
             <el-tag :type="row.type === 0 ? 'success' : 'primary'" size="small">
@@ -85,30 +93,25 @@
 .control {
   padding: 8px;
 }
+
 .table {
   padding: 8px;
   width: 100%;
   overflow: auto;
 }
+
 .custom-table {
   width: 100%;
 }
-.custom-table :deep(.el-table__header th) {
-  font-size: 14px;
-  padding: 8px 0;
-}
-.custom-table :deep(.el-table__cell) {
-  padding: 8px 0;
-  font-size: 14px;
-}
-.custom-table :deep(.el-table__row:hover) {
-  background-color: #f5f7fa;
-}
+
 :deep(.el-button + .el-button) {
-  margin-left: 8px; /* 按钮间距 */
+  margin-left: 8px;
+  /* 按钮间距 */
 }
+
 .icon {
-  margin-left: 4px; /* 图标与文本间距 */
+  margin-left: 4px;
+  /* 图标与文本间距 */
 }
 </style>
 

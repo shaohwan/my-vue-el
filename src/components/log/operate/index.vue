@@ -2,7 +2,7 @@
   <div>
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
-        <el-form-item label="用户名">
+        <el-form-item>
           <el-input
             v-model="queryForm.username"
             placeholder="请输入用户名"
@@ -11,7 +11,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="模块名">
+        <el-form-item>
           <el-input
             v-model="queryForm.module"
             placeholder="请输入模块名"
@@ -20,7 +20,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="请求URI">
+        <el-form-item>
           <el-input
             v-model="queryForm.requestUri"
             placeholder="请输入请求URI"
@@ -29,7 +29,7 @@
             class="search-input"
           />
         </el-form-item>
-        <el-form-item label="操作状态">
+        <el-form-item>
           <el-select
             v-model="queryForm.status"
             placeholder="请选择操作状态"
@@ -51,17 +51,17 @@
     </div>
     <div class="table">
       <el-table :data="logs" style="width: 100%" border>
-        <el-table-column label="序号" width="80">
+        <el-table-column label="序号" width="80" align="center">
           <template #default="{ $index }">
             {{ (currentPage - 1) * pageSize + $index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="username" label="用户名" />
-        <el-table-column prop="module" label="模块名" />
-        <el-table-column prop="requestUri" label="请求URI" show-overflow-tooltip />
-        <el-table-column prop="requestMethod" label="请求方法" width="100" />
-        <el-table-column prop="address" label="登录地点" show-overflow-tooltip />
-        <el-table-column label="操作类型" width="110">
+        <el-table-column prop="username" label="用户名" align="center" />
+        <el-table-column prop="module" label="模块名" align="center" />
+        <el-table-column prop="requestUri" label="请求URI" align="center" show-overflow-tooltip />
+        <el-table-column prop="requestMethod" label="请求方法" width="100" align="center" />
+        <el-table-column prop="address" label="登录地点" align="center" show-overflow-tooltip />
+        <el-table-column label="操作类型" width="110" align="center">
           <template #default="{ row }">
             <el-tag
               :type="
@@ -80,18 +80,18 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="duration" label="执行时长" width="120">
+        <el-table-column prop="duration" label="执行时长" width="120" align="center">
           <template #default="{ row }"> {{ row.duration }}ms </template>
         </el-table-column>
-        <el-table-column label="操作状态" width="100">
+        <el-table-column label="操作状态" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
               {{ row.status === 1 ? '成功' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="200" />
-        <el-table-column label="操作" width="100">
+        <el-table-column prop="createTime" label="创建时间" width="200" align="center" />
+        <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -128,22 +128,23 @@
 .search {
   padding: 8px;
 }
-:deep(.el-table__cell) {
-  padding: 8px;
-  font-size: 14px;
-}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
+
 :deep(.el-button + .el-button) {
   margin-left: 8px;
 }
+
 :deep(.search-input) {
   width: 200px;
 }
+
 :deep(.search-select) {
   width: 200px;
 }
+
 :deep(.el-pagination .el-input) {
   width: 80px;
 }
