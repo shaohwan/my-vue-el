@@ -58,22 +58,28 @@
         </el-table-column>
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              @click="handleEdit(row)"
-              v-auth="'permission:edit'"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              @click="handleDelete(row)"
-              v-auth="'permission:delete'"
-            >
-              删除
-            </el-button>
+            <el-tooltip :disabled="!isBuiltinHome(row)" content="内置首页,不可修改" placement="top">
+              <span>
+                <el-button
+                  type="primary"
+                  size="small"
+                  :disabled="isBuiltinHome(row)"
+                  @click="handleEdit(row)"
+                  v-auth="'permission:edit'"
+                >
+                  编辑
+                </el-button>
+                <el-button
+                  type="danger"
+                  size="small"
+                  :disabled="isBuiltinHome(row)"
+                  @click="handleDelete(row)"
+                  v-auth="'permission:delete'"
+                >
+                  删除
+                </el-button>
+              </span>
+            </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
@@ -138,6 +144,9 @@ const permissionForm = ref({
 })
 const tableRef = ref(null)
 const isAllExpanded = ref(false)
+
+// 内置首页固定不可编辑/删除,与后端保护保持一致
+const isBuiltinHome = (row) => row.url === 'overview/index'
 
 const showDialog = async (title, permission = null) => {
   dialogTitle.value = title

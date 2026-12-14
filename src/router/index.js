@@ -5,6 +5,9 @@ import service from '@/utils/request'
 // 默认基路径
 const basePath = import.meta.env.VITE_BASE_PATH || '/home'
 
+// 内置首页:静态路由,不受菜单授权影响,所有用户登录后默认落到这里
+const overviewPath = '/overview/index'
+
 // 动态组件加载
 const layoutModules = import.meta.glob('/src/components/**/*.vue')
 const getDynamicComponent = (url) => {
@@ -22,6 +25,15 @@ const staticRoutes = [
     name: 'Home',
     component: () => import('@/components/Home.vue'),
     children: [
+      {
+        path: overviewPath,
+        name: 'Overview',
+        component: () => import('@/components/overview/index.vue'),
+        meta: {
+          title: '首页',
+          breadcrumb: [{ title: '首页', path: overviewPath }],
+        },
+      },
       {
         path: 'profile', // 改为相对路径，实际路由为 /home/profile
         name: 'Profile',
@@ -51,11 +63,12 @@ router.beforeEach(async (to, from, next) => {
   } else if (authStore.isLoggedIn && to.name === 'Login') {
     next(currentBasePath)
   } else if (authStore.isLoggedIn && !isRoutesLoaded) {
-    const { basePath: newBasePath, defaultRoute } = await loadMenuAndRoutes()
+    const { basePath: newBasePath } = await loadMenuAndRoutes()
     currentBasePath = newBasePath
     isRoutesLoaded = true
-    if (to.path === '/home' && defaultRoute) {
-      next(defaultRoute)
+    // 不管什么用户,进站默认展示内置首页
+    if (to.path === '/home') {
+      next(overviewPath)
     } else {
       next(to.path)
     }
@@ -83,7 +96,9 @@ const resetRoutes = () => {
 const addDynamicRoutes = (menuList, parentPath = currentBasePath) => {
   const routes = generateRoutes(menuList, parentPath, [], collectPermissions(menuList))
   routes.forEach((route) => {
-    if (!router.hasRoute(route.name)) {
+    // 静态路由已占用的路径跳过,避免内置首页被动态菜单重复注册
+    const occupied = router.getRoutes().some((r) => r.path === route.path)
+    if (!router.hasRoute(route.name) && !occupied) {
       router.addRoute('Home', route)
     }
   })

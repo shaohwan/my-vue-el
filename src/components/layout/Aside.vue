@@ -150,7 +150,11 @@ const filteredMenuList = computed(() => {
         children: menu.children?.length ? filterMenus(menu.children) : [],
       }))
   }
-  return filterMenus(menuList.value)
+  const list = filterMenus(menuList.value)
+  // 内置首页固定置顶,不受排序影响
+  const idx = list.findIndex((menu) => menu.url === 'overview/index')
+  if (idx > 0) list.unshift(list.splice(idx, 1)[0])
+  return list
 })
 
 const handleSelect = (index) => {
