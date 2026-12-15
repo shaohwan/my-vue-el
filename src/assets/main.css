@@ -78,6 +78,16 @@
   --el-table-row-hover-bg-color: color-mix(in srgb, var(--brand) 6%, var(--bg-card));
 }
 
+/* 带边框表格的四周线是伪元素画的直线,跟圆角对不上会在四角留缺口,这类表格不取圆角 */
+.el-table--border {
+  border-radius: 0;
+}
+
+/* 操作列标了 op-col 后按钮不掉行,宽度不够时由前面的文本列出省略号 */
+.el-table .op-col .cell {
+  white-space: nowrap;
+}
+
 /* 表头与单元格统一内边距和字号,各页面不再单独覆盖 */
 .el-table th.el-table__cell,
 .el-table td.el-table__cell {

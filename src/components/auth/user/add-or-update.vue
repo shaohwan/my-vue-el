@@ -23,10 +23,29 @@
         <el-input v-model="formData.email" placeholder="请输入邮箱" />
       </el-form-item>
       <el-form-item label="电话" prop="phone">
-        <el-input v-model="formData.phone" placeholder="请输入电话" />
+        <el-input v-model="formData.phone" placeholder="请输入手机号" />
+      </el-form-item>
+      <el-form-item label="性别" prop="gender">
+        <el-radio-group v-model="formData.gender">
+          <el-radio :value="0">男</el-radio>
+          <el-radio :value="1">女</el-radio>
+          <el-radio :value="2">未知</el-radio>
+        </el-radio-group>
       </el-form-item>
       <el-form-item label="启用状态" prop="enabled">
         <el-switch v-model="formData.enabled" />
+      </el-form-item>
+      <el-form-item label="所属机构" prop="orgId">
+        <el-tree-select
+          v-model="formData.orgId"
+          :data="orgs"
+          :props="{ label: 'name', children: 'children', value: 'id' }"
+          placeholder="请选择所属机构"
+          clearable
+          check-strictly
+          default-expand-all
+          style="width: 100%"
+        />
       </el-form-item>
       <el-form-item label="岗位分配" prop="positionIds">
         <el-select
@@ -64,6 +83,7 @@ const props = defineProps({
   form: { type: Object, required: true },
   roles: { type: Array, required: true },
   positions: { type: Array, required: true },
+  orgs: { type: Array, default: () => [] },
   visible: { type: Boolean, default: false },
 })
 
@@ -77,7 +97,11 @@ const rules = {
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
   realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
-  phone: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入有效的手机号', trigger: 'blur' }],
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入有效的手机号', trigger: 'blur' },
+  ],
+  orgId: [{ required: true, message: '请选择所属机构', trigger: 'change' }],
 }
 
 // 同步 visible 双向绑定

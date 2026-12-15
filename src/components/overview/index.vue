@@ -465,8 +465,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: 240px;
-  overflow-y: auto;
 }
 
 .nav-group {
