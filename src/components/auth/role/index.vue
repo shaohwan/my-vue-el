@@ -26,7 +26,7 @@
         <el-table-column prop="name" label="角色名称" align="center" />
         <el-table-column prop="description" label="描述" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" width="110" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
               type="primary"

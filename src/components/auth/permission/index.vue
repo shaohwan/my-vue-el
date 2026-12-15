@@ -56,7 +56,7 @@
             {{ row.url || '-' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" width="110" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-tooltip :disabled="!isBuiltinHome(row)" content="内置首页,不可修改" placement="top">
               <span>

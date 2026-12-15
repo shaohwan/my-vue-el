@@ -118,7 +118,13 @@
             align="center"
             show-overflow-tooltip
           />
-          <el-table-column label="操作" align="center" class-name="op-col">
+          <el-table-column
+            label="操作"
+            align="center"
+            width="110"
+            fixed="right"
+            class-name="op-col"
+          >
             <template #default="{ row }">
               <el-button
                 type="primary"

@@ -30,7 +30,7 @@
             {{ row.orderNum ?? 0 }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="op-col">
+        <el-table-column label="操作" align="center" width="150" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="handleAdd(row)" v-auth="'org:add'">
               新增
