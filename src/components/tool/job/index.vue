@@ -91,7 +91,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" width="200" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button size="small" type="info" @click="showEditDialog(row)" v-auth="'job:edit'"
               >修改</el-button

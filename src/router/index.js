@@ -43,6 +43,30 @@ const staticRoutes = [
           breadcrumb: [{ title: '个人中心', path: '/home/profile' }],
         },
       },
+      {
+        path: '/system/notice/edit',
+        name: 'NoticeEdit',
+        component: () => import('@/components/system/notice/edit.vue'),
+        meta: {
+          title: '系统公告',
+          // 整页表单不再开新标签,继续挂在公告列表的标签上
+          tabKey: '/system/notice/index',
+          breadcrumb: [
+            { title: '系统管理' },
+            { title: '系统公告', path: '/system/notice/index' },
+            { title: '公告' },
+          ],
+        },
+      },
+      {
+        path: '/message/index',
+        name: 'Message',
+        component: () => import('@/components/message/index.vue'),
+        meta: {
+          title: '站内消息',
+          breadcrumb: [{ title: '站内消息', path: '/message/index' }],
+        },
+      },
     ],
   },
 ]

@@ -41,6 +41,9 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 // mount 前同步应用主题,避免暗色首屏白闪
 initSettings()
 const settingStore = useSettingStore()
-watchSystemTheme(() => applyTheme(settingStore.$state))
+// 停在登录页时不跟随个人偏好,登录页始终是一套默认样式
+watchSystemTheme(() => {
+  if (router.currentRoute.value.name !== 'Login') applyTheme(settingStore.$state)
+})
 
 app.mount('#app')

@@ -91,7 +91,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="200" align="center" />
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" width="80" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
               type="primary"

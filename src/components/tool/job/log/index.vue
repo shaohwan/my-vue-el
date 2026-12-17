@@ -67,7 +67,7 @@
         </el-table-column>
         <el-table-column prop="times" label="时长(ms)" align="center" />
         <el-table-column prop="createTime" label="执行时间" align="center" />
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" width="80" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
               size="small"

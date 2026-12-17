@@ -15,6 +15,7 @@
       <Breadcrumb v-if="settingStore.showBreadcrumb" />
     </div>
     <div class="header-right">
+      <NoticeBell />
       <el-icon class="icon-btn" title="布局设置" @click="settingVisible = true">
         <Setting />
       </el-icon>
@@ -141,6 +142,7 @@ import service from '@/utils/request'
 import { ElMessageBox } from 'element-plus'
 import { ArrowDown, Expand, Fold, FullScreen, Refresh, Setting } from '@element-plus/icons-vue'
 import Breadcrumb from './Breadcrumb.vue'
+import NoticeBell from './NoticeBell.vue'
 import SettingDrawer from './SettingDrawer.vue'
 import { useSettingStore } from '@/stores/setting'
 

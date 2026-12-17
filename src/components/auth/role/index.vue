@@ -98,6 +98,8 @@ import AddOrUpdate from './add-or-update.vue'
 const roles = ref([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
+// 内置首页固定授予所有用户,与菜单管理的保护保持一致
+const HOME_MENU_URL = 'overview/index'
 const form = ref({
   id: null,
   name: '',
@@ -105,7 +107,8 @@ const form = ref({
   permissionIds: [],
 })
 const permissionTree = ref([])
-const treeProps = { label: 'name', children: 'children' }
+// disabled 键让首页节点只展示不可操作
+const treeProps = { label: 'name', children: 'children', disabled: 'disabled' }
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -232,8 +235,21 @@ const handleCurrentChange = (val) => {
   fetchRoles()
 }
 
+// 首页节点固定不可勾选,只能由系统默认授予
+const markHomeDisabled = (nodes) => {
+  nodes.forEach((node) => {
+    if (node.url === HOME_MENU_URL) {
+      node.disabled = true
+    } else if (node.children?.length) {
+      markHomeDisabled(node.children)
+    }
+  })
+}
+
 onMounted(async () => {
   await fetchRoles()
-  permissionTree.value = await service.get('/api/menu/tree')
+  const tree = await service.get('/api/menu/tree')
+  markHomeDisabled(tree)
+  permissionTree.value = tree
 })
 </script>

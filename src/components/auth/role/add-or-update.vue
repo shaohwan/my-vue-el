@@ -57,6 +57,9 @@ const tree = ref(null)
 
 const rules = { name: [{ required: true, message: '请输入角色名称', trigger: 'blur' }] }
 
+// 内置首页固定必选,树里已被禁用,只能由系统默认勾上
+const HOME_MENU_URL = 'overview/index'
+
 // 同步 visible 双向绑定
 const visible = ref(props.visible)
 watch(
@@ -66,13 +69,7 @@ watch(
     if (val) {
       await nextTick()
       // 确保在树组件完全渲染后设置选中状态
-      if (tree.value) {
-        // 先重置选中状态
-        tree.value.setCheckedKeys([])
-        // 然后设置正确的选中状态
-        const leafIds = getLeafNodeIds(props.permissionTree, formData.value.permissionIds)
-        tree.value.setCheckedKeys(leafIds)
-      }
+      applyCheckedKeys()
     }
   },
   { immediate: true },
@@ -120,6 +117,29 @@ const getLeafNodeIds = (treeData, checkedIds) => {
   return leafIds
 }
 
+// 同步树的选中状态,顺便补齐首页
+const applyCheckedKeys = () => {
+  if (!tree.value) return
+  // 先重置选中状态
+  tree.value.setCheckedKeys([])
+  // 然后设置正确的选中状态
+  const leafIds = getLeafNodeIds(props.permissionTree, formData.value.permissionIds)
+  const homeId = findHomeId(props.permissionTree)
+  if (homeId != null && !leafIds.includes(homeId)) {
+    leafIds.push(homeId)
+  }
+  tree.value.setCheckedKeys(leafIds)
+}
+
+const findHomeId = (nodes) => {
+  for (const node of nodes || []) {
+    if (node.url === HOME_MENU_URL) return node.id
+    const childId = findHomeId(node.children)
+    if (childId != null) return childId
+  }
+  return null
+}
+
 // 关闭时清掉校验状态,避免下次打开还留着红色提示
 const handleClose = () => {
   formRef.value?.clearValidate()
@@ -129,19 +149,20 @@ const handleClose = () => {
 const save = async () => {
   await formRef.value.validate()
   const checkedNodes = tree.value.getCheckedNodes(false, true)
-  formData.value.permissionIds = checkedNodes.map((node) => node.id)
+  const permissionIds = checkedNodes.map((node) => node.id)
+  // 禁用的节点不参与级联,这里再兜一次底
+  const homeId = findHomeId(props.permissionTree)
+  if (homeId != null && !permissionIds.includes(homeId)) {
+    permissionIds.push(homeId)
+  }
+  formData.value.permissionIds = permissionIds
   emit('save', formData.value)
 }
 
 // 初始化时设置一次
 onMounted(() => {
   if (props.visible) {
-    nextTick(() => {
-      if (tree.value) {
-        const leafIds = getLeafNodeIds(props.permissionTree, formData.value.permissionIds)
-        tree.value.setCheckedKeys(leafIds)
-      }
-    })
+    nextTick(applyCheckedKeys)
   }
 })
 </script>

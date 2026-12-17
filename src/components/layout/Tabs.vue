@@ -154,7 +154,8 @@ const router = useRouter()
 // 第一个标签是首页,固定不可关闭
 const tabs = ref([])
 
-const currentPath = computed(() => route.path)
+// 标了 tabKey 的路由(如公告整页表单)不再开新标签,归到指定标签下
+const currentPath = computed(() => route.meta?.tabKey || route.path)
 
 const titleOf = (target) =>
   target.meta?.title || target.meta?.breadcrumb?.at(-1)?.title || target.path
@@ -163,15 +164,15 @@ watch(
   () => route.path,
   () => {
     if (!route.matched.length) return
-    if (!tabs.value.some((tab) => tab.path === route.path)) {
-      tabs.value.push({ path: route.path, title: titleOf(route) })
+    if (!tabs.value.some((tab) => tab.path === currentPath.value)) {
+      tabs.value.push({ path: currentPath.value, title: titleOf(route) })
     }
   },
   { immediate: true },
 )
 
 const go = (path) => {
-  if (path !== route.path) router.push(path)
+  if (path !== currentPath.value) router.push(path)
 }
 
 // 关掉的是当前页时,自动落到相邻标签
@@ -179,7 +180,7 @@ const close = (path) => {
   const index = tabs.value.findIndex((tab) => tab.path === path)
   if (index <= 0) return
   tabs.value.splice(index, 1)
-  if (path !== route.path) return
+  if (path !== currentPath.value) return
   const next = tabs.value[index] || tabs.value[index - 1]
   if (next) router.push(next.path)
 }
@@ -207,21 +208,21 @@ const handleTabCommand = (command, path) => {
     if (command === 'right') return i <= index
     return i === index
   })
-  if (!tabs.value.some((tab) => tab.path === route.path)) router.push(path)
+  if (!tabs.value.some((tab) => tab.path === currentPath.value)) router.push(path)
 }
 
 const handleCommand = (command) => {
   if (command === 'current') {
-    close(route.path)
+    close(currentPath.value)
     return
   }
   const affix = tabs.value[0]
   if (!affix) return
   if (command === 'others') {
-    tabs.value = tabs.value.filter((tab) => tab === affix || tab.path === route.path)
+    tabs.value = tabs.value.filter((tab) => tab === affix || tab.path === currentPath.value)
   } else if (command === 'all') {
     tabs.value = [affix]
-    if (route.path !== affix.path) router.push(affix.path)
+    if (currentPath.value !== affix.path) router.push(affix.path)
   }
 }
 </script>

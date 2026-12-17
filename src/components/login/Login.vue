@@ -238,6 +238,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useSettingStore } from '@/stores/setting'
 import { User, Lock } from '@element-plus/icons-vue'
 import { loadMenuAndRoutes } from '@/router'
 import service from '@/utils/request'
@@ -246,6 +247,7 @@ import { ElMessage } from 'element-plus'
 const loginFormRef = ref(null)
 const router = useRouter()
 const authStore = useAuthStore()
+const settingStore = useSettingStore()
 
 const loginForm = ref({
   username: '',
@@ -264,6 +266,9 @@ const handleLogin = async () => {
     rememberMe: rememberMe.value,
   })
   authStore.login(response.username, response.accessToken, response.refreshToken, rememberMe.value)
+  // 先把这个人的偏好就位并与后端对齐再进系统,避免进去之后主题跳两次
+  settingStore.switchUser(response.username)
+  await settingStore.syncFromServer()
   await loadMenuAndRoutes()
   router.push('/home')
   ElMessage.success('登录成功')
