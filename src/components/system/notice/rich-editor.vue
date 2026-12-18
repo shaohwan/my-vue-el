@@ -1,84 +1,27 @@
 <template>
-  <div class="rich-editor" :class="{ 'is-fullscreen': fullscreen, 'is-disabled': disabled }">
-    <div class="editor-toolbar" v-if="!disabled">
-      <el-select
-        v-model="block"
-        placeholder="正文"
-        size="small"
-        class="tool-block"
-        @change="applyBlock"
-      >
-        <el-option
-          v-for="item in BLOCKS"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
-      <span class="tool-divider"></span>
-      <span
-        v-for="cmd in MARKS"
-        :key="cmd.command"
-        class="tool-btn tool-text"
-        :class="{ active: queryState(cmd.command) }"
-        :style="cmd.style"
-        :title="cmd.label"
-        @mousedown.prevent="exec(cmd.command)"
-      >
-        {{ cmd.text }}
-      </span>
-      <span class="tool-divider"></span>
-      <el-color-picker
-        v-model="color"
-        size="small"
-        :predefine="PREDEFINE"
-        @change="exec('foreColor', $event)"
-      />
-      <span class="tool-divider"></span>
-      <el-icon class="tool-btn" title="无序列表" @mousedown.prevent="exec('insertUnorderedList')">
-        <List />
-      </el-icon>
-      <el-icon class="tool-btn" title="有序列表" @mousedown.prevent="exec('insertOrderedList')">
-        <Tickets />
-      </el-icon>
-      <el-icon class="tool-btn" title="插入链接" @mousedown.prevent="insertLink"><Link /></el-icon>
-      <el-icon class="tool-btn" title="清除格式" @mousedown.prevent="exec('removeFormat')">
-        <Brush />
-      </el-icon>
-      <span class="tool-spacer"></span>
-      <el-icon class="tool-btn" title="撤销" @mousedown.prevent="exec('undo')"
-        ><RefreshLeft
-      /></el-icon>
-      <el-icon class="tool-btn" title="重做" @mousedown.prevent="exec('redo')"
-        ><RefreshRight
-      /></el-icon>
-      <el-icon class="tool-btn" title="全屏" @mousedown.prevent="fullscreen = !fullscreen">
-        <FullScreen />
-      </el-icon>
-    </div>
-    <div
-      ref="editorRef"
+  <div class="rich-editor" :class="{ 'is-disabled': disabled }">
+    <!-- 查看态直接不给工具栏,灰着能点更误导 -->
+    <Toolbar
+      v-if="!disabled"
+      class="editor-toolbar"
+      :editor="editorRef"
+      :defaultConfig="toolbarConfig"
+      :mode="MODE"
+    />
+    <Editor
       class="editor-body"
-      :contenteditable="!disabled"
-      :data-placeholder="placeholder"
-      @input="handleInput"
-      @blur="handleInput"
-    ></div>
+      :defaultConfig="editorConfig"
+      :mode="MODE"
+      @onCreated="handleCreated"
+      @onChange="handleChange"
+    />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from 'vue'
-import { ElMessageBox } from 'element-plus'
-import {
-  List,
-  Tickets,
-  Link,
-  Brush,
-  RefreshLeft,
-  RefreshRight,
-  FullScreen,
-} from '@element-plus/icons-vue'
+import '@wangeditor/editor/dist/css/style.css'
+import { onBeforeUnmount, shallowRef, watch } from 'vue'
+import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -88,180 +31,179 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const PREDEFINE = ['#303133', '#f56c6c', '#e6a23c', '#67c23a', '#409eff', '#909399']
+const MODE = 'default'
+// 清空正文时 wangEditor 会留一个空段落,回传成空串更好判必填
+const EMPTY_HTML = '<p><br></p>'
 
-const BLOCKS = [
-  { label: '正文', value: 'P' },
-  { label: '标题1', value: 'H1' },
-  { label: '标题2', value: 'H2' },
-  { label: '标题3', value: 'H3' },
-  { label: '引用', value: 'BLOCKQUOTE' },
-]
-const MARKS = [
-  { label: '加粗', command: 'bold', text: 'B', style: 'font-weight:700' },
-  { label: '斜体', command: 'italic', text: 'I', style: 'font-style:italic' },
-  { label: '下划线', command: 'underline', text: 'U', style: 'text-decoration:underline' },
-  { label: '删除线', command: 'strikeThrough', text: 'S', style: 'text-decoration:line-through' },
-]
+// 实例必须是 shallowRef,深度响应式会让编辑器内部节点错乱
+const editorRef = shallowRef()
 
-const editorRef = ref(null)
-const block = ref('P')
-const color = ref('#303133')
-const fullscreen = ref(false)
+const toolbarConfig = {
+  // 项目没有对外可访问的图片地址,content 又是 TEXT 列,插图走附件
+  excludeKeys: ['group-image', 'group-video', 'insertImage', 'uploadImage', 'emotion'],
+  // modalAppendToBody 不能开:官方往 body 上挂的时候只给了 left/right,不给 top,
+  // 表单会掉到页面最底部;表单本来就限在编辑区里定位,外层不裁就行
+}
 
-// 只在外部值真的变了的时候回写,否则打字时光标会跳到末尾
+const editorConfig = {
+  placeholder: props.placeholder,
+}
+
+const applyValue = (val) => {
+  const editor = editorRef.value
+  if (!editor) return
+  const html = val || ''
+  // 自己回传的那一份别再重设,否则打字时光标会跳到末尾
+  if (html === editor.getHtml()) return
+  if (!html && editor.getHtml() === EMPTY_HTML) return
+  editor.setHtml(html)
+}
+
+const handleCreated = (editor) => {
+  editorRef.value = editor
+  applyValue(props.modelValue)
+  if (props.disabled) editor.disable()
+}
+
+const handleChange = (editor) => {
+  const html = editor.getHtml()
+  emit('update:modelValue', html === EMPTY_HTML ? '' : html)
+}
+
+watch(() => props.modelValue, applyValue)
+
 watch(
-  () => props.modelValue,
+  () => props.disabled,
   (val) => {
-    if (editorRef.value && editorRef.value.innerHTML !== (val || '')) {
-      editorRef.value.innerHTML = val || ''
-    }
+    const editor = editorRef.value
+    if (!editor) return
+    if (val) editor.disable()
+    else editor.enable()
   },
 )
 
-onMounted(() => {
-  editorRef.value.innerHTML = props.modelValue || ''
+// 路由切走时要显式销毁,不然工具栏的浮层会残留
+onBeforeUnmount(() => {
+  const editor = editorRef.value
+  if (!editor) return
+  editor.destroy()
+  editorRef.value = null
 })
-
-const handleInput = () => {
-  emit('update:modelValue', editorRef.value.innerHTML)
-}
-
-const exec = (command, value = null) => {
-  editorRef.value.focus()
-  document.execCommand(command, false, value)
-  handleInput()
-}
-
-const applyBlock = (tag) => {
-  exec('formatBlock', `<${tag}>`)
-}
-
-const queryState = (command) => {
-  try {
-    return document.queryCommandState(command)
-  } catch {
-    return false
-  }
-}
-
-const insertLink = () => {
-  ElMessageBox.prompt('请输入链接地址', '插入链接', {
-    inputValue: 'https://',
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-  })
-    .then(({ value }) => value && exec('createLink', value))
-    .catch(() => {})
-}
 </script>
 
 <style scoped>
+/* wangEditor 自带一套写死的亮色变量,盖成项目的语义色才能跟上暗色模式与主题色 */
 .rich-editor {
+  --w-e-textarea-bg-color: var(--bg-card);
+  --w-e-textarea-color: var(--text-1);
+  --w-e-textarea-border-color: var(--border);
+  --w-e-textarea-slight-border-color: var(--border);
+  --w-e-textarea-slight-color: var(--text-2);
+  --w-e-textarea-slight-bg-color: var(--bg-soft);
+  --w-e-textarea-selected-border-color: var(--brand);
+  --w-e-textarea-handler-bg-color: var(--brand);
+  --w-e-toolbar-color: var(--text-2);
+  --w-e-toolbar-bg-color: var(--bg-card);
+  --w-e-toolbar-active-color: var(--brand);
+  --w-e-toolbar-active-bg-color: var(--bg-soft);
+  --w-e-toolbar-disabled-color: var(--text-2);
+  --w-e-toolbar-border-color: var(--border);
+  --w-e-modal-button-bg-color: var(--bg-card);
+  --w-e-modal-button-border-color: var(--border);
+  width: 100%;
+  height: 520px;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-card);
-  overflow: hidden;
-}
-
-.rich-editor.is-fullscreen {
-  position: fixed;
-  inset: 12px;
-  z-index: 2000;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-lg, 0 8px 24px rgb(0 0 0 / 18%));
-}
-
-.rich-editor.is-fullscreen .editor-body {
-  flex: 1;
-  max-height: none;
+  /* 这里不能 overflow: hidden,插入表格那类悬浮面板会被裁掉 */
 }
 
 .editor-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  padding: 6px 10px;
+  flex: none;
+  min-height: 52px;
   border-bottom: 1px solid var(--border);
+  border-radius: 7px 7px 0 0;
   background: var(--bg-soft);
 }
 
-.tool-block {
-  width: 88px;
+/* 工具栏比默认 40/32 大一挡,跟表单里的大号控件对齐 */
+.editor-toolbar :deep(.w-e-bar-item) {
+  height: 52px;
+  padding: 6px;
 }
 
-.tool-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 4px;
-  /* 图标按钮给大一点,太小时看不清也难点 */
-  font-size: 16px;
-  color: var(--text-2);
-  cursor: pointer;
+.editor-toolbar :deep(.w-e-bar-item button) {
+  height: 40px;
+  padding: 0 12px;
 }
 
-.tool-text {
-  width: 22px;
-  font-size: 14px;
-  text-align: center;
-  line-height: 1.4;
+/* 默认图标只有 14px,放在加高的按钮里太空 */
+.editor-toolbar :deep(.w-e-bar-item button svg) {
+  height: 17px;
+  width: 17px;
 }
 
-.tool-btn:hover {
-  background: var(--bg-card);
-  color: var(--brand);
-}
-
-.tool-btn.active {
-  color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.tool-divider {
-  width: 1px;
-  height: 16px;
-  margin: 0 4px;
-  background: var(--border);
-}
-
-.tool-spacer {
-  flex: 1;
+/* 悬浮面板默认按 40px 行高定位且 z-index 只有 1,加高后会贴在按钮底下 */
+.editor-toolbar :deep(.w-e-drop-panel),
+.editor-toolbar :deep(.w-e-select-list) {
+  margin-top: 52px;
+  z-index: 10;
 }
 
 .editor-body {
-  min-height: 220px;
-  max-height: 420px;
+  /* Editor 组件根节点写死了内联 height:100%,在 CSS 里盖不住,只能靠 flex-basis 算高度 */
+  flex: 1;
+  min-height: 0;
+  /* 内容超出必须能滚,不然插入的表格被截在可视区外 */
   overflow-y: auto;
-  padding: 12px 14px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--text-1);
-  outline: none;
-  word-break: break-word;
-}
-
-.editor-body:empty::before {
-  content: attr(data-placeholder);
-  color: var(--text-3);
 }
 
 .rich-editor.is-disabled .editor-body {
   background: var(--bg-soft);
-  cursor: default;
 }
 
-.editor-body :deep(blockquote) {
+/* 正文字号跟原来的手写版对齐,别用 wangEditor 默认的 16px */
+.editor-body :deep([data-slate-editor]) {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-1);
+  word-break: break-word;
+  /* 官方只给了左右内边距,首行会直接贴在工具栏按钮底下 */
+  padding: 24px 24px 30px;
+}
+
+/* placeholder 是绝对定位在容器上的,不跟着内边距走,手动对齐首行 */
+.editor-body :deep(.w-e-text-placeholder) {
+  top: 25px;
+  left: 24px;
+}
+
+/* 官方给段落的是 15px,权重跟这里一样,必须多选一层才抢得过 */
+.editor-body :deep([data-slate-editor] p) {
+  margin: 0 0 8px;
+}
+
+.editor-body :deep([data-slate-editor] blockquote) {
   margin: 8px 0;
   padding: 4px 12px;
   border-left: 3px solid var(--border-strong);
   color: var(--text-2);
 }
 
-.editor-body :deep(a) {
+.editor-body :deep([data-slate-editor] a) {
   color: var(--brand);
+}
+
+/* 插入表格那个 10x10 网格默认只有 15x20,难点不中 */
+.editor-toolbar :deep(.w-e-panel-content-table td) {
+  height: 20px;
+  width: 24px;
+}
+
+/* 插入链接那类表单默认 z-index 只有 1,会被正文里的元素盖住 */
+.editor-body :deep(.w-e-modal) {
+  z-index: 10;
 }
 </style>

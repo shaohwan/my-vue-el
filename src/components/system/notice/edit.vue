@@ -290,7 +290,7 @@ const goBack = () => router.push('/system/notice/index')
 .notice-edit {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  /* 不能钉死 height:100%,否则正文会在卡片里自己开一条滚动条,跟其它页面不一致 */
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -303,6 +303,13 @@ const goBack = () => router.push('/system/notice/index')
   justify-content: space-between;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border);
+  /* 正文改成整页滚动,头部得粘住,否则确定按钮会滚出视野 */
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg-card);
+  /* 外层没 overflow: hidden(会裁掉富文本悬浮面板),圆角靠这里自己对齐 */
+  border-radius: 9px 9px 0 0;
 }
 
 .head-left {
@@ -337,8 +344,6 @@ const goBack = () => router.push('/system/notice/index')
 }
 
 .edit-body {
-  flex: 1;
-  overflow-y: auto;
   padding: 20px 16px;
 }
 

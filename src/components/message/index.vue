@@ -47,9 +47,11 @@
           <el-icon class="icon"><Delete /></el-icon>
           删除
         </el-button>
-        <el-button link type="primary" :disabled="noticeStore.unread === 0" @click="readAll"
-          >全部已读</el-button
-        >
+        <!-- 和左边的删除按钮保持同一形态,不然看着像没渲染 -->
+        <el-button type="primary" plain :disabled="noticeStore.unread === 0" @click="readAll">
+          <el-icon class="icon"><Check /></el-icon>
+          全部已读
+        </el-button>
       </div>
 
       <el-table
@@ -148,7 +150,7 @@ import { onMounted, ref } from 'vue'
 import service from '@/utils/request'
 import { useNoticeStore } from '@/stores/notice'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Delete } from '@element-plus/icons-vue'
+import { Search, Refresh, Delete, Check } from '@element-plus/icons-vue'
 import NoticeDetail from '@/components/system/notice/detail.vue'
 
 const STATUSES = [

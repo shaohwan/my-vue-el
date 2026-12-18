@@ -83,7 +83,8 @@ const download = async (file) => {
   padding-top: 16px;
   border-top: 1px solid var(--border);
   max-height: 420px;
-  overflow-y: auto;
+  /* 宽表格靠横向滚动兜,不然列多了直接被截掉 */
+  overflow: auto;
   font-size: 14px;
   line-height: 1.8;
   color: var(--text-1);
@@ -96,6 +97,127 @@ const download = async (file) => {
 
 .notice-content :deep(img) {
   max-width: 100%;
+}
+
+/* 对齐/颜色/缩进这些是行内样式,DOMPurify 会留着;但编辑器自带的标签样式全在它自己作用域里,这里得重给一遍 */
+.notice-content :deep(h1),
+.notice-content :deep(h2),
+.notice-content :deep(h3),
+.notice-content :deep(h4),
+.notice-content :deep(h5) {
+  margin: 12px 0 8px;
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.5;
+}
+
+.notice-content :deep(h1) {
+  font-size: 22px;
+}
+
+.notice-content :deep(h2) {
+  font-size: 19px;
+}
+
+.notice-content :deep(h3) {
+  font-size: 17px;
+}
+
+.notice-content :deep(h4),
+.notice-content :deep(h5) {
+  font-size: 15px;
+}
+
+.notice-content :deep(ul),
+.notice-content :deep(ol) {
+  margin: 0 0 8px;
+  padding-left: 24px;
+}
+
+.notice-content :deep(ul) {
+  list-style: disc;
+}
+
+.notice-content :deep(ol) {
+  list-style: decimal;
+}
+
+.notice-content :deep(li) {
+  margin: 2px 0;
+}
+
+.notice-content :deep(li input[type='checkbox']) {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.notice-content :deep(blockquote) {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+/* 表格没边框就是“格式全没了”的主因 */
+.notice-content :deep(table) {
+  border-collapse: collapse;
+  width: max-content;
+  max-width: 100%;
+}
+
+.notice-content :deep(th),
+.notice-content :deep(td) {
+  min-width: 60px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  line-height: 1.6;
+  text-align: left;
+}
+
+.notice-content :deep(th) {
+  background: var(--bg-soft);
+  font-weight: 700;
+  text-align: center;
+}
+
+.notice-content :deep(th p),
+.notice-content :deep(td p) {
+  margin: 0;
+}
+
+.notice-content :deep(pre) {
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  overflow-x: auto;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.notice-content :deep(code) {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+}
+
+.notice-content :deep(pre code) {
+  padding: 0;
+  background: transparent;
+}
+
+.notice-content :deep(hr) {
+  margin: 12px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.notice-content :deep(a) {
+  color: var(--brand);
+  text-decoration: underline;
 }
 
 .notice-files {
