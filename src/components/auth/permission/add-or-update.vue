@@ -1,14 +1,15 @@
 <template>
-  <el-dialog :title="title" v-model="visible" width="30%" draggable @close="handleClose">
+  <el-dialog :title="title" v-model="visible" width="560px" draggable @close="handleClose">
     <el-form :model="formData" :rules="rules" ref="formRef" label-width="100px">
       <el-form-item label="权限名称" prop="name">
         <el-input v-model="formData.name" placeholder="请输入权限名称" />
       </el-form-item>
       <el-form-item label="类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择类型" @change="handleTypeChange">
-          <el-option label="菜单" :value="0" />
-          <el-option label="按钮" :value="1" />
-        </el-select>
+        <!-- 只两个选项,分段按钮比下拉框直接 -->
+        <el-radio-group v-model="formData.type" @change="handleTypeChange">
+          <el-radio-button :value="0">菜单</el-radio-button>
+          <el-radio-button :value="1">按钮</el-radio-button>
+        </el-radio-group>
       </el-form-item>
       <el-form-item label="路径" v-if="formData.type === 0">
         <el-input v-model="formData.url" placeholder="请输入路径" />
@@ -34,8 +35,15 @@
           <el-button v-if="formData.icon" @click="formData.icon = ''">清空</el-button>
         </div>
         <el-dialog v-model="iconDialogVisible" title="选择图标" width="760px" append-to-body>
-          <el-input v-model="keyword" placeholder="搜索图标名称" clearable />
-          <div class="icon-grid">
+          <div class="icon-toolbar">
+            <el-input v-model="keyword" placeholder="搜索图标名称" clearable class="icon-search">
+              <template #prefix>
+                <el-icon><Search /></el-icon>
+              </template>
+            </el-input>
+            <span class="icon-count">{{ filteredIcons.length }} 个</span>
+          </div>
+          <div v-if="filteredIcons.length" class="icon-grid">
             <div
               v-for="name in filteredIcons"
               :key="name"
@@ -49,6 +57,7 @@
               <span class="icon-name">{{ name }}</span>
             </div>
           </div>
+          <p v-else class="icon-empty">没有匹配的图标</p>
           <template #footer>
             <el-button @click="iconDialogVisible = false">取消</el-button>
           </template>
@@ -65,7 +74,7 @@
         />
       </el-form-item>
       <el-form-item label="排序">
-        <el-input-number v-model="formData.orderNum" :min="0" />
+        <el-input-number v-model="formData.orderNum" :min="0" controls-position="right" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -78,6 +87,9 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
+// 搜索图标从同一份导出里取,免得再引一次
+const { Search } = ElementPlusIconsVue
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -172,6 +184,31 @@ const selectIcon = (name) => {
   display: flex;
   gap: 8px;
   width: 100%;
+}
+
+/* 搜索框与数量提示一行摆开 */
+.icon-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.icon-count {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.icon-empty {
+  margin: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .icon-input {

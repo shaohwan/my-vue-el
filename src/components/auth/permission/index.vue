@@ -1,59 +1,70 @@
 <template>
-  <div>
-    <div class="control">
-      <el-button type="success" @click="handleAdd" v-auth="'permission:add'">新增</el-button>
-      <el-button type="primary" @click="toggleExpand">
-        {{ isAllExpanded ? '全部收起' : '全部展开' }}
-        <el-icon class="icon">
-          <ArrowUp v-if="isAllExpanded" />
-          <ArrowDown v-else />
-        </el-icon>
-      </el-button>
-    </div>
+  <div class="permission-page">
     <div class="table">
+      <div class="control">
+        <el-button type="primary" @click="handleAdd" v-auth="'permission:add'">
+          <el-icon class="icon"><Plus /></el-icon>
+          新增
+        </el-button>
+        <el-button @click="toggleExpand">
+          {{ isAllExpanded ? '全部收起' : '全部展开' }}
+          <el-icon class="icon">
+            <ArrowUp v-if="isAllExpanded" />
+            <ArrowDown v-else />
+          </el-icon>
+        </el-button>
+        <span class="control-tip">共 {{ counts.menu }} 个菜单 · {{ counts.button }} 个按钮</span>
+      </div>
       <el-table
         ref="tableRef"
         :data="permissionTree"
+        v-loading="loading"
         row-key="id"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+        :indent="18"
+        empty-text="暂无菜单数据"
         class="custom-table"
         border
       >
-        <el-table-column label="名称">
+        <el-table-column label="名称" min-width="180">
           <template #default="{ row }">
-            <span :style="{ 'padding-left': `${row.level * 20}px` }">
+            <span class="name-text" :class="row.type === 0 ? 'is-menu' : 'is-button'">
               {{ row.name }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="图标" align="center" width="70">
+        <el-table-column label="图标" align="center" width="80">
           <template #default="{ row }">
-            <el-icon v-if="row.icon" :size="18">
-              <component :is="row.icon" />
-            </el-icon>
-            <span v-else>-</span>
+            <span v-if="row.icon" class="icon-chip">
+              <el-icon :size="16">
+                <component :is="row.icon" />
+              </el-icon>
+            </span>
+            <span v-else class="cell-none">/</span>
           </template>
         </el-table-column>
-        <el-table-column label="类型" align="center">
+        <el-table-column label="类型" align="center" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.type === 0 ? 'success' : 'primary'" size="small">
+            <el-tag :type="row.type === 0 ? 'success' : 'info'" size="small" effect="light" round>
               {{ row.type === 0 ? '菜单' : '按钮' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="排序" align="center">
+        <el-table-column label="排序" align="center" width="80">
           <template #default="{ row }">
-            {{ row.orderNum ?? '-' }}
+            <span class="cell-num">{{ row.orderNum ?? '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="标识" align="center">
+        <el-table-column label="标识" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ row.code || '-' }}
+            <span v-if="row.code" class="cell-code">{{ row.code }}</span>
+            <span v-else class="cell-none">/</span>
           </template>
         </el-table-column>
-        <el-table-column label="路径" align="center">
+        <el-table-column label="路径" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ row.url || '-' }}
+            <span v-if="row.url" class="cell-code">{{ row.url }}</span>
+            <span v-else class="cell-none">/</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" width="110" fixed="right" class-name="op-col">
@@ -96,40 +107,83 @@
 </template>
 
 <style scoped>
+/* 工具栏和表格同卡片,靠 flex 换行,间距交给 gap,否则窄屏第二行会多缩进 */
 .control {
-  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
-  width: 100%;
-  overflow: auto;
+.control :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.icon {
+  margin-left: 4px;
+}
+
+/* 菜单名比按钮名重一档,扫列表时能直接分出层级 */
+.name-text {
+  font-size: 14px;
+}
+
+.name-text.is-menu {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.name-text.is-button {
+  color: var(--text-2);
+}
+
+.icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--brand);
+  background: var(--bg-soft);
+}
+
+.cell-code {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.cell-num {
+  color: var(--text-2);
+}
+
+.cell-none {
+  color: var(--text-3);
 }
 
 .custom-table {
   width: 100%;
 }
-
-:deep(.el-button + .el-button) {
-  margin-left: 8px;
-  /* 按钮间距 */
-}
-
-.icon {
-  margin-left: 4px;
-  /* 图标与文本间距 */
-}
 </style>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import service from '@/utils/request'
 import { ElMessageBox } from 'element-plus'
-import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp, Plus } from '@element-plus/icons-vue'
 import AddOrUpdate from './add-or-update.vue'
 
 const permissionTree = ref([])
 const menuTree = ref([])
+const loading = ref(false)
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const permissionForm = ref({
@@ -147,6 +201,18 @@ const isAllExpanded = ref(false)
 
 // 内置首页固定不可编辑/删除,与后端保护保持一致
 const isBuiltinHome = (row) => row.url === 'overview/index'
+
+const counts = computed(() => {
+  const result = { menu: 0, button: 0 }
+  const walk = (nodes) =>
+    nodes.forEach((node) => {
+      if (node.type === 0) result.menu += 1
+      else result.button += 1
+      if (node.children?.length) walk(node.children)
+    })
+  walk(permissionTree.value)
+  return result
+})
 
 const showDialog = async (title, permission = null) => {
   dialogTitle.value = title
@@ -212,9 +278,14 @@ const deletePermission = async (id) => {
 }
 
 const fetchPermissionTree = async () => {
-  const response = await service.get('/api/menu/tree')
-  permissionTree.value = response
-  menuTree.value = filterMenuTree(response)
+  loading.value = true
+  try {
+    const response = await service.get('/api/menu/tree')
+    permissionTree.value = response
+    menuTree.value = filterMenuTree(response)
+  } finally {
+    loading.value = false
+  }
 }
 
 const filterMenuTree = (tree) => {

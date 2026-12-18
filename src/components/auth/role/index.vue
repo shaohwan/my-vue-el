@@ -3,29 +3,64 @@
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
         <el-form-item>
-          <el-input v-model="queryForm.name" placeholder="请输入角色名称" @clear="handleSearch" />
+          <el-input
+            v-model="queryForm.name"
+            placeholder="请输入角色名称"
+            clearable
+            @clear="handleSearch"
+            @keyup.enter="handleSearch"
+          />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch" v-auth="'role:search'">搜索</el-button>
-          <el-button @click="resetForm" v-auth="'role:reset'">重置</el-button>
-          <el-button type="primary" @click="showAddDialog" v-auth="'role:add'">新增</el-button>
-          <el-button
-            type="danger"
-            :disabled="selectedRows.length === 0"
-            @click="handleBatchDelete"
-            v-auth="'role:delete'"
-          >
-            批量删除
+          <el-button type="primary" @click="handleSearch" v-auth="'role:search'">
+            <el-icon class="icon"><Search /></el-icon>
+            搜索
+          </el-button>
+          <el-button @click="resetForm" v-auth="'role:reset'">
+            <el-icon class="icon"><Refresh /></el-icon>
+            重置
           </el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="table">
-      <el-table :data="roles" style="width: 100%" border @selection-change="handleSelectionChange">
+      <div class="control">
+        <el-button type="primary" @click="showAddDialog" v-auth="'role:add'">
+          <el-icon class="icon"><Plus /></el-icon>
+          新增
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="selectedRows.length === 0"
+          @click="handleBatchDelete"
+          v-auth="'role:delete'"
+        >
+          <el-icon class="icon"><Delete /></el-icon>
+          批量删除
+        </el-button>
+        <span class="control-tip">共 {{ total }} 个角色</span>
+      </div>
+      <el-table
+        :data="roles"
+        v-loading="loading"
+        style="width: 100%"
+        border
+        empty-text="暂无角色数据"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="name" label="角色名称" align="center" />
-        <el-table-column prop="description" label="描述" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column
+          prop="name"
+          label="角色名称"
+          align="center"
+          min-width="140"
+          show-overflow-tooltip
+        />
+        <el-table-column label="描述" align="center" min-width="200" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.description || '/' }}</template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column label="操作" align="center" width="110" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
@@ -71,12 +106,24 @@
 </template>
 
 <style scoped>
-.search {
-  padding: 8px;
+/* 搜索区和表格的卡片内边距走全局样式,这里不再覆盖 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
+/* 间距改由 flex gap 统一控制,否则换行后第二个按钮会多缩进 8px */
+.control :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 :deep(.el-form-item) {
@@ -87,6 +134,10 @@
   margin-left: 8px;
   /* 按钮间距 */
 }
+
+.icon {
+  margin-right: 4px;
+}
 </style>
 
 <script setup>
@@ -96,6 +147,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './add-or-update.vue'
 
 const roles = ref([])
+const loading = ref(false)
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 // 内置首页固定授予所有用户,与菜单管理的保护保持一致
@@ -198,15 +250,20 @@ const handleBatchDelete = () => {
 }
 
 const fetchRoles = async () => {
-  const response = await service.get('/api/role', {
-    params: {
-      page: currentPage.value - 1, // 0-based page for backend
-      size: pageSize.value,
-      name: queryForm.value.name || null,
-    },
-  })
-  roles.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/role', {
+      params: {
+        page: currentPage.value - 1, // 0-based page for backend
+        size: pageSize.value,
+        name: queryForm.value.name || null,
+      },
+    })
+    roles.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleSearch = () => {
