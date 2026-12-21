@@ -1,6 +1,6 @@
 <template>
-  <el-dialog :title="title" v-model="visible" width="50%" draggable @close="handleClose">
-    <el-form :model="formData" label-width="120px" :rules="rules" ref="formRef">
+  <el-dialog :title="title" v-model="visible" width="480px" draggable @close="handleClose">
+    <el-form :model="formData" label-width="100px" :rules="rules" ref="formRef">
       <el-form-item label="岗位编码" prop="code">
         <el-input v-model="formData.code" placeholder="请输入岗位编码" />
       </el-form-item>

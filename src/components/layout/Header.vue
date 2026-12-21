@@ -37,8 +37,12 @@
           </span>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+              <el-dropdown-item command="profile">
+                <el-icon><User /></el-icon><span class="menu-text">个人中心</span>
+              </el-dropdown-item>
+              <el-dropdown-item command="logout" divided>
+                <el-icon><SwitchButton /></el-icon><span class="menu-text">退出登录</span>
+              </el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -132,6 +136,11 @@
   color: #fff;
   background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
+
+/* 下拉面板挂在 body 上,深选不到,间距只能给 slot 里的文本自己加 */
+.menu-text {
+  margin-left: 6px;
+}
 </style>
 
 <script setup>
@@ -140,7 +149,16 @@ import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import service from '@/utils/request'
 import { ElMessageBox } from 'element-plus'
-import { ArrowDown, Expand, Fold, FullScreen, Refresh, Setting } from '@element-plus/icons-vue'
+import {
+  User,
+  ArrowDown,
+  Expand,
+  Fold,
+  FullScreen,
+  Refresh,
+  Setting,
+  SwitchButton,
+} from '@element-plus/icons-vue'
 import Breadcrumb from './Breadcrumb.vue'
 import NoticeBell from './NoticeBell.vue'
 import SettingDrawer from './SettingDrawer.vue'

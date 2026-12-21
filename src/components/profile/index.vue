@@ -61,7 +61,10 @@
                   </el-radio-group>
                 </el-form-item>
                 <el-form-item>
-                  <el-button type="primary" @click="saveProfile">确定</el-button>
+                  <el-button type="primary" @click="saveProfile">
+                    <el-icon class="icon"><Check /></el-icon>
+                    保存
+                  </el-button>
                 </el-form-item>
               </el-form>
             </el-tab-pane>
@@ -99,7 +102,10 @@
                   />
                 </el-form-item>
                 <el-form-item>
-                  <el-button type="primary" @click="savePassword">确定</el-button>
+                  <el-button type="primary" @click="savePassword">
+                    <el-icon class="icon"><Lock /></el-icon>
+                    修改密码
+                  </el-button>
                 </el-form-item>
               </el-form>
             </el-tab-pane>
@@ -117,8 +123,14 @@
                   @pointerleave="endDraw"
                 ></canvas>
                 <div class="signature-actions">
-                  <el-button type="primary" @click="saveSignature">保存</el-button>
-                  <el-button @click="clearSignature">重写</el-button>
+                  <el-button type="primary" @click="saveSignature">
+                    <el-icon class="icon"><Check /></el-icon>
+                    保存
+                  </el-button>
+                  <el-button @click="clearSignature">
+                    <el-icon class="icon"><RefreshLeft /></el-icon>
+                    重写
+                  </el-button>
                 </div>
               </div>
             </el-tab-pane>
@@ -130,12 +142,12 @@
 </template>
 
 <style scoped>
-.profile-page {
-  padding: 12px;
-}
-
 .panel {
   height: 100%;
+}
+
+.icon {
+  margin-right: 4px;
 }
 
 .avatar-section {
@@ -405,6 +417,10 @@ let ctx = null
 let drawing = false
 let lastPoint = null
 
+// canvas 读不到 CSS 变量,自己取当前主题的正文色,否则暗色下黑字看不见
+const inkColor = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--text-1').trim() || '#000'
+
 const getPoint = (event) => {
   const rect = canvasRef.value.getBoundingClientRect()
   return { x: event.clientX - rect.left, y: event.clientY - rect.top }
@@ -423,7 +439,7 @@ const initCanvas = () => {
   ctx.lineWidth = 2.5
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  ctx.strokeStyle = '#000'
+  ctx.strokeStyle = inkColor()
   restoreSignature()
 }
 

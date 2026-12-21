@@ -42,10 +42,20 @@
       <div class="search">
         <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
           <el-form-item>
-            <el-input v-model="queryForm.username" placeholder="请输入用户名" clearable />
+            <el-input
+              v-model="queryForm.username"
+              placeholder="请输入用户名"
+              clearable
+              @keyup.enter="handleSearch"
+            />
           </el-form-item>
           <el-form-item>
-            <el-input v-model="queryForm.phone" placeholder="请输入手机号" clearable />
+            <el-input
+              v-model="queryForm.phone"
+              placeholder="请输入手机号"
+              clearable
+              @keyup.enter="handleSearch"
+            />
           </el-form-item>
           <el-form-item>
             <el-select v-model="queryForm.gender" placeholder="性别" clearable style="width: 120px">
@@ -58,8 +68,14 @@
             </el-select>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="handleSearch" v-auth="'user:search'">查询</el-button>
-            <el-button @click="resetForm" v-auth="'user:reset'">重置</el-button>
+            <el-button type="primary" @click="handleSearch" v-auth="'user:search'">
+              <el-icon class="icon"><Search /></el-icon>
+              查询
+            </el-button>
+            <el-button @click="resetForm" v-auth="'user:reset'">
+              <el-icon class="icon"><Refresh /></el-icon>
+              重置
+            </el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -83,41 +99,51 @@
             <el-icon class="icon"><Delete /></el-icon>
             批量删除
           </el-button>
+          <span class="control-tip">共 {{ total }} 个用户</span>
         </div>
         <el-table
           :data="users"
+          v-loading="loading"
           style="width: 100%"
           row-key="id"
           border
+          empty-text="暂无用户数据"
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="55" />
-          <el-table-column prop="realName" label="姓名" align="center" show-overflow-tooltip />
-          <el-table-column prop="username" label="用户名" align="center" show-overflow-tooltip />
-          <el-table-column label="性别" align="center">
+          <el-table-column
+            prop="realName"
+            label="姓名"
+            align="center"
+            min-width="100"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="username"
+            label="用户名"
+            align="center"
+            min-width="120"
+            show-overflow-tooltip
+          />
+          <el-table-column label="性别" align="center" width="80">
             <template #default="{ row }">
-              <el-tag size="small">{{ genderText(row.gender) }}</el-tag>
+              <el-tag size="small" effect="light" round>{{ genderText(row.gender) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="phone" label="手机号" align="center" show-overflow-tooltip />
-          <el-table-column label="所属机构" align="center" show-overflow-tooltip>
+          <el-table-column prop="phone" label="手机号" align="center" width="130" />
+          <el-table-column label="所属机构" align="center" min-width="120" show-overflow-tooltip>
             <template #default="{ row }">
               {{ row.orgName || '/' }}
             </template>
           </el-table-column>
-          <el-table-column label="状态" align="center">
+          <el-table-column label="状态" align="center" width="90">
             <template #default="{ row }">
-              <el-tag :type="row.enabled ? 'success' : 'danger'" size="small">
+              <el-tag :type="row.enabled ? 'success' : 'danger'" size="small" effect="light" round>
                 {{ row.enabled ? '启用' : '禁用' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column
-            prop="createTime"
-            label="创建时间"
-            align="center"
-            show-overflow-tooltip
-          />
+          <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
           <el-table-column
             label="操作"
             align="center"
@@ -176,7 +202,6 @@
   display: flex;
   align-items: stretch;
   gap: 12px;
-  padding: 8px;
 }
 
 .user-main {
@@ -246,6 +271,12 @@
   margin-left: 0;
 }
 
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
 :deep(.el-form-item) {
   margin-right: 16px;
 }
@@ -278,6 +309,7 @@ const GENDERS = [
 const genderText = (gender) => GENDERS.find((item) => item.value === (gender ?? 2))?.label || '/'
 
 const users = ref([])
+const loading = ref(false)
 const roles = ref([])
 const positions = ref([])
 const orgs = ref([])
@@ -437,18 +469,23 @@ const handleBatchDelete = () => {
 }
 
 const fetchUsers = async () => {
-  const response = await service.get('/api/user', {
-    params: {
-      page: currentPage.value - 1, // 0-based page for backend
-      size: pageSize.value,
-      username: queryForm.value.username || null,
-      phone: queryForm.value.phone || null,
-      gender: queryForm.value.gender ?? null,
-      orgId: queryForm.value.orgId || null,
-    },
-  })
-  users.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/user', {
+      params: {
+        page: currentPage.value - 1, // 0-based page for backend
+        size: pageSize.value,
+        username: queryForm.value.username || null,
+        phone: queryForm.value.phone || null,
+        gender: queryForm.value.gender ?? null,
+        orgId: queryForm.value.orgId || null,
+      },
+    })
+    users.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleSearch = () => {

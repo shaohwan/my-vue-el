@@ -1,24 +1,31 @@
 <template>
-  <el-dialog title="任务日志详情" v-model="dialogVisible" width="600px" :before-close="handleClose">
-    <el-descriptions v-if="log" :column="2" border>
+  <!-- 这页装在任务抽屉里,不挂到 body 会被层叠上下文压住 -->
+  <el-dialog
+    title="任务日志详情"
+    v-model="dialogVisible"
+    width="760px"
+    append-to-body
+    :before-close="handleClose"
+  >
+    <el-descriptions v-if="log" :column="2" border class="detail-desc">
       <el-descriptions-item label="日志ID">{{ log.id }}</el-descriptions-item>
       <el-descriptions-item label="任务ID">{{ log.jobId }}</el-descriptions-item>
-      <el-descriptions-item label="任务名称">{{ log.jobName }}</el-descriptions-item>
+      <el-descriptions-item label="任务名称">{{ log.jobName || '/' }}</el-descriptions-item>
       <el-descriptions-item label="任务组名">
         {{
-          log.jobGroup.toLowerCase() === 'default'
+          (log.jobGroup || '').toLowerCase() === 'default'
             ? '默认'
-            : log.jobGroup.toLowerCase() === 'system'
+            : (log.jobGroup || '').toLowerCase() === 'system'
               ? '系统'
-              : log.jobGroup
+              : log.jobGroup || '/'
         }}
       </el-descriptions-item>
-      <el-descriptions-item label="Bean名称">{{ log.beanName }}</el-descriptions-item>
-      <el-descriptions-item label="方法名称">{{ log.method }}</el-descriptions-item>
+      <el-descriptions-item label="Bean名称">{{ log.beanName || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="方法名称">{{ log.method || '/' }}</el-descriptions-item>
       <el-descriptions-item label="执行时长">{{ log.times }}ms</el-descriptions-item>
       <el-descriptions-item label="执行时间">{{ log.createTime }}</el-descriptions-item>
       <el-descriptions-item label="任务状态">
-        <el-tag :type="log.status === 1 ? 'success' : 'danger'">
+        <el-tag :type="log.status === 1 ? 'success' : 'danger'" size="small" effect="light" round>
           {{ log.status === 1 ? '成功' : '失败' }}
         </el-tag>
       </el-descriptions-item>
@@ -26,7 +33,7 @@
         <el-input
           type="textarea"
           :value="log.params"
-          :rows="4"
+          :rows="3"
           readonly
           placeholder="无参数"
           class="params-textarea"
@@ -36,7 +43,7 @@
         <el-input
           type="textarea"
           :value="log.error"
-          :rows="4"
+          :rows="5"
           readonly
           placeholder="无错误信息"
           class="params-textarea"
@@ -59,6 +66,12 @@
   color: var(--text-3);
 }
 
+/* 左侧标签固定宽度,免得一长一短看着跳 */
+.detail-desc :deep(.el-descriptions__label) {
+  width: 90px;
+  color: var(--text-2);
+}
+
 .params-textarea {
   width: 100%;
 }
@@ -66,6 +79,8 @@
 :deep(.params-textarea .el-textarea__inner) {
   background-color: var(--bg-soft);
   color: var(--text-2);
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
   cursor: default;
 }
 

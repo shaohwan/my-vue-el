@@ -18,6 +18,7 @@
       <el-form
         ref="loginFormRef"
         :model="loginForm"
+        :rules="loginRules"
         class="login-form"
         @submit.prevent="handleLogin"
       >
@@ -45,7 +46,13 @@
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" @click="handleLogin" class="login-button" size="large">
+          <el-button
+            type="primary"
+            @click="handleLogin"
+            class="login-button"
+            size="large"
+            :loading="submitting"
+          >
             登 录
           </el-button>
         </el-form-item>
@@ -254,23 +261,40 @@ const loginForm = ref({
   password: '',
 })
 
+// 没有规则时 validate 会直接放行,空账号点了只能等后端报错
+const loginRules = {
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+}
+
 const rememberMe = ref(false)
+const submitting = ref(false)
 
 const handleLogin = async () => {
   const valid = await loginFormRef.value.validate().catch(() => false)
   if (!valid) return
 
-  const response = await service.post('/api/auth/login', {
-    username: loginForm.value.username,
-    password: loginForm.value.password,
-    rememberMe: rememberMe.value,
-  })
-  authStore.login(response.username, response.accessToken, response.refreshToken, rememberMe.value)
-  // 先把这个人的偏好就位并与后端对齐再进系统,避免进去之后主题跳两次
-  settingStore.switchUser(response.username)
-  await settingStore.syncFromServer()
-  await loadMenuAndRoutes()
-  router.push('/home')
-  ElMessage.success('登录成功')
+  submitting.value = true
+  try {
+    const response = await service.post('/api/auth/login', {
+      username: loginForm.value.username,
+      password: loginForm.value.password,
+      rememberMe: rememberMe.value,
+    })
+    authStore.login(
+      response.username,
+      response.accessToken,
+      response.refreshToken,
+      rememberMe.value,
+    )
+    // 先把这个人的偏好就位并与后端对齐再进系统,避免进去之后主题跳两次
+    settingStore.switchUser(response.username)
+    await settingStore.syncFromServer()
+    await loadMenuAndRoutes()
+    router.push('/home')
+    ElMessage.success('登录成功')
+  } finally {
+    submitting.value = false
+  }
 }
 </script>

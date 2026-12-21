@@ -1,31 +1,47 @@
 <template>
   <div>
-    <div class="control">
-      <el-button type="primary" @click="handleAdd()" v-auth="'org:add'">新增</el-button>
-      <el-button type="primary" @click="toggleExpand">
-        {{ isAllExpanded ? '全部收起' : '全部展开' }}
-        <el-icon class="icon">
-          <ArrowUp v-if="isAllExpanded" />
-          <ArrowDown v-else />
-        </el-icon>
-      </el-button>
-    </div>
     <div class="table">
+      <div class="control">
+        <el-button type="primary" @click="handleAdd()" v-auth="'org:add'">
+          <el-icon class="icon"><Plus /></el-icon>
+          新增
+        </el-button>
+        <el-button @click="toggleExpand">
+          {{ isAllExpanded ? '全部收起' : '全部展开' }}
+          <el-icon class="icon">
+            <ArrowUp v-if="isAllExpanded" />
+            <ArrowDown v-else />
+          </el-icon>
+        </el-button>
+        <span class="control-tip">共 {{ orgCount }} 个机构</span>
+      </div>
       <el-table
         ref="tableRef"
         :data="orgTree"
+        v-loading="loading"
         row-key="id"
         :tree-props="{ children: 'children' }"
+        :indent="18"
+        empty-text="暂无机构数据"
         class="custom-table"
         border
       >
-        <el-table-column prop="name" label="名称" show-overflow-tooltip />
-        <el-table-column label="上级" align="center" show-overflow-tooltip>
+        <el-table-column label="名称" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ row.parentName || '-' }}
+            <span class="name-text">{{ row.name }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="排序" align="center">
+        <el-table-column label="上级机构" align="center" min-width="140" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.parentName || '/' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="负责人" align="center" width="120" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.leaderName || '/' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="排序" align="center" width="80">
           <template #default="{ row }">
             {{ row.orderNum ?? 0 }}
           </template>
@@ -57,12 +73,13 @@
 </template>
 
 <style scoped>
+/* 工具栏收到表格卡片里,卡片内边距走全局样式 */
 .control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px;
+  margin-bottom: 12px;
 }
 
 /* 间距改由 flex gap 统一控制,否则换行后第二个按钮会多缩进 8px */
@@ -70,14 +87,20 @@
   margin-left: 0;
 }
 
-.table {
-  padding: 8px;
-  width: 100%;
-  overflow: auto;
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .custom-table {
   width: 100%;
+}
+
+/* 树形表格的名称列靠缩进分层,居中对齐会把层级打散 */
+.name-text {
+  font-weight: 500;
+  color: var(--text-1);
 }
 
 :deep(.el-button + .el-button) {
@@ -86,24 +109,36 @@
 }
 
 .icon {
-  margin-left: 4px;
-  /* 图标与文本间距 */
+  margin-right: 4px;
 }
 </style>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import service from '@/utils/request'
 import { ElMessageBox } from 'element-plus'
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import AddOrUpdate from './add-or-update.vue'
 
 const orgTree = ref([])
+const loading = ref(false)
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const orgForm = ref(emptyForm())
 const tableRef = ref(null)
 const isAllExpanded = ref(false)
+
+// 树里统计机构总数,比只报顶级节点直观
+const orgCount = computed(() => {
+  let count = 0
+  const walk = (nodes) =>
+    nodes.forEach((node) => {
+      count += 1
+      if (node.children?.length) walk(node.children)
+    })
+  walk(orgTree.value)
+  return count
+})
 
 function emptyForm() {
   return {
@@ -168,8 +203,13 @@ const deleteOrg = async (id) => {
 }
 
 const fetchOrgTree = async () => {
-  const response = await service.get('/api/org/tree')
-  orgTree.value = response
+  loading.value = true
+  try {
+    const response = await service.get('/api/org/tree')
+    orgTree.value = response
+  } finally {
+    loading.value = false
+  }
 }
 
 const toggleExpand = () => {

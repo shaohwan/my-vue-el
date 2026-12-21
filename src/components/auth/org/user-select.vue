@@ -25,8 +25,14 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" @click="handleSearch">查询</el-button>
-        <el-button @click="handleReset">重置</el-button>
+        <el-button type="primary" @click="handleSearch">
+          <el-icon class="icon"><Search /></el-icon>
+          查询
+        </el-button>
+        <el-button @click="handleReset">
+          <el-icon class="icon"><Refresh /></el-icon>
+          重置
+        </el-button>
       </el-form-item>
     </el-form>
     <el-table
@@ -36,6 +42,7 @@
       max-height="360"
       highlight-current-row
       row-key="id"
+      empty-text="暂无用户数据"
       @current-change="handleCurrentChange"
       @row-dblclick="handleRowDblClick"
     >
@@ -44,11 +51,11 @@
           <el-radio v-model="selectedId" :value="row.id" />
         </template>
       </el-table-column>
-      <el-table-column prop="id" label="用户ID" align="center" />
+      <el-table-column prop="id" label="用户ID" align="center" width="90" />
       <el-table-column prop="username" label="用户名" align="center" show-overflow-tooltip />
       <el-table-column prop="realName" label="姓名" align="center" show-overflow-tooltip />
       <el-table-column prop="phone" label="手机号" align="center" show-overflow-tooltip />
-      <el-table-column prop="createTime" label="创建时间" align="center" show-overflow-tooltip />
+      <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
     </el-table>
     <el-pagination
       :current-page="currentPage"
@@ -180,5 +187,9 @@ const confirm = () => {
 :deep(.el-form-item) {
   margin-right: 16px;
   margin-bottom: 8px;
+}
+
+.icon {
+  margin-right: 4px;
 }
 </style>

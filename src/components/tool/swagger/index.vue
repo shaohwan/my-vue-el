@@ -191,6 +191,7 @@
                 <el-input
                   v-model="form[param.name]"
                   :placeholder="param.description || '留空则不传'"
+                  clearable
                 />
               </div>
             </div>
@@ -201,8 +202,10 @@
             </div>
 
             <div class="debug-actions">
-              <el-button type="primary" :loading="sending" @click="send">发送请求</el-button>
-              <el-button @click="resetForm">重置</el-button>
+              <el-button type="primary" :loading="sending" :icon="Promotion" @click="send">
+                发送请求
+              </el-button>
+              <el-button :icon="RefreshLeft" @click="resetForm">重置</el-button>
               <span v-if="result" class="result-meta">
                 <span class="status-code" :class="result.ok ? 'ok' : 'bad'">{{
                   result.status
@@ -222,7 +225,14 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Document, Refresh, Search, TopRight } from '@element-plus/icons-vue'
+import {
+  Document,
+  Refresh,
+  RefreshLeft,
+  Promotion,
+  Search,
+  TopRight,
+} from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 
 const apiBase = import.meta.env.VITE_API_BASE_URL || ''
@@ -620,25 +630,25 @@ onMounted(loadSpec)
   font-weight: 600;
 }
 
-/* 统计条沿用方法色,与左侧徽标一致 */
+/* 统计条沿用方法色,与左侧徽标同色系;走变量是为了暗色下能自动提亮 */
 .method-chip.get .chip-num {
-  color: #2f7ded;
+  color: var(--m-get);
 }
 
 .method-chip.post .chip-num {
-  color: #12a06a;
+  color: var(--m-post);
 }
 
 .method-chip.put .chip-num {
-  color: #e08a1e;
+  color: var(--m-put);
 }
 
 .method-chip.delete .chip-num {
-  color: #d94a4a;
+  color: var(--m-delete);
 }
 
 .method-chip.patch .chip-num {
-  color: #8b5cf6;
+  color: var(--m-patch);
 }
 
 .method-tip {

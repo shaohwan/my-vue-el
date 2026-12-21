@@ -1,14 +1,14 @@
 <template>
-  <el-dialog title="日志详情" v-model="dialogVisible" width="600px" :before-close="handleClose">
-    <el-descriptions v-if="log" :column="2" border>
+  <el-dialog title="日志详情" v-model="dialogVisible" width="760px" :before-close="handleClose">
+    <el-descriptions v-if="log" :column="2" border class="detail-desc">
       <el-descriptions-item label="日志ID">{{ log.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户名">{{ log.username }}</el-descriptions-item>
-      <el-descriptions-item label="IP">{{ log.ip }}</el-descriptions-item>
-      <el-descriptions-item label="操作名">{{ log.name }}</el-descriptions-item>
-      <el-descriptions-item label="模块名">{{ log.module }}</el-descriptions-item>
-      <el-descriptions-item label="请求URI">{{ log.requestUri }}</el-descriptions-item>
-      <el-descriptions-item label="请求方法">{{ log.requestMethod }}</el-descriptions-item>
-      <el-descriptions-item label="登录地点">{{ log.address }}</el-descriptions-item>
+      <el-descriptions-item label="用户名">{{ log.username || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="IP">{{ log.ip || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="操作名">{{ log.name || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="模块名">{{ log.module || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="请求URI">{{ log.requestUri || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="请求方法">{{ log.requestMethod || '/' }}</el-descriptions-item>
+      <el-descriptions-item label="登录地点">{{ log.address || '/' }}</el-descriptions-item>
       <el-descriptions-item label="操作类型">
         <el-tag
           :type="
@@ -20,22 +20,25 @@
                   ? 'warning'
                   : 'danger'
           "
+          size="small"
+          effect="light"
+          round
         >
           {{ log.type === 1 ? '新增' : log.type === 2 ? '修改' : log.type === 3 ? '删除' : '其它' }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="执行时长">{{ log.duration }}ms</el-descriptions-item>
       <el-descriptions-item label="操作状态">
-        <el-tag :type="log.status === 1 ? 'success' : 'danger'">
+        <el-tag :type="log.status === 1 ? 'success' : 'danger'" size="small" effect="light" round>
           {{ log.status === 1 ? '成功' : '失败' }}
         </el-tag>
       </el-descriptions-item>
-      <el-descriptions-item label="创建时间">{{ log.createTime }}</el-descriptions-item>
+      <el-descriptions-item label="创建时间" :span="2">{{ log.createTime }}</el-descriptions-item>
       <el-descriptions-item label="请求参数" :span="2">
         <el-input
           type="textarea"
           :value="log.requestParameters"
-          :rows="4"
+          :rows="6"
           readonly
           placeholder="无请求参数"
           class="params-textarea"
@@ -45,7 +48,7 @@
         <el-input
           type="textarea"
           :value="log.userAgent"
-          :rows="4"
+          :rows="3"
           readonly
           placeholder="无用户代理"
           class="params-textarea"
@@ -67,12 +70,22 @@
   padding: 20px;
   color: var(--text-3);
 }
+
+/* 左侧标签固定宽度,免得一长一短看着跳 */
+.detail-desc :deep(.el-descriptions__label) {
+  width: 90px;
+  color: var(--text-2);
+}
+
 .params-textarea {
   width: 100%;
 }
+
 :deep(.params-textarea .el-textarea__inner) {
   background-color: var(--bg-soft);
   color: var(--text-2);
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
   cursor: default;
 }
 :deep(.el-descriptions__cell) {

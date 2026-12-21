@@ -21,6 +21,16 @@
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
 
+  /* 行内代码高亮色,暗色下深橙看不清,换浅琥珀 */
+  --code-inline: #c2410c;
+
+  /* HTTP 方法语义色,只用于文字,暗色下整体提亮 */
+  --m-get: #2f7ded;
+  --m-post: #12a06a;
+  --m-put: #e08a1e;
+  --m-delete: #d94a4a;
+  --m-patch: #8b5cf6;
+
   /* 侧栏固定深色,亮暗模式共用 */
   --aside-bg: #1f2531;
   --aside-sub-bg: #1a1f29;
@@ -47,6 +57,14 @@ html.dark {
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  --code-inline: #fbbf24;
+
+  --m-get: #6ba6ff;
+  --m-post: #35c48c;
+  --m-put: #f0a94a;
+  --m-delete: #f07575;
+  --m-patch: #a987ff;
 }
 
 *,

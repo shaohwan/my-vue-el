@@ -8,6 +8,7 @@
             placeholder="请输入任务ID"
             clearable
             @clear="handleQuery"
+            @keyup.enter="handleQuery"
             class="search-input"
           />
         </el-form-item>
@@ -17,6 +18,7 @@
             placeholder="请输入任务名称"
             clearable
             @clear="handleQuery"
+            @keyup.enter="handleQuery"
             class="search-input"
           />
         </el-form-item>
@@ -33,40 +35,60 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleQuery">查询</el-button>
-          <el-button @click="resetQuery">重置</el-button>
+          <el-button type="primary" @click="handleQuery">
+            <el-icon class="icon"><Search /></el-icon>
+            查询
+          </el-button>
+          <el-button @click="resetQuery">
+            <el-icon class="icon"><Refresh /></el-icon>
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="table">
-      <el-table :data="logs" style="width: 100%" border>
-        <el-table-column prop="jobId" label="任务ID" align="center" />
-        <el-table-column prop="jobName" label="任务名称" align="center" />
-        <el-table-column label="任务组名" align="center">
+      <div class="control">
+        <span class="control-tip">共 {{ total }} 条日志</span>
+      </div>
+      <el-table
+        :data="logs"
+        v-loading="loading"
+        style="width: 100%"
+        border
+        empty-text="暂无执行日志"
+      >
+        <el-table-column prop="jobId" label="任务ID" align="center" width="90" />
+        <el-table-column
+          prop="jobName"
+          label="任务名称"
+          align="center"
+          min-width="140"
+          show-overflow-tooltip
+        />
+        <el-table-column label="任务组名" align="center" width="110">
           <template #default="{ row }">
-            {{
-              row.jobGroup.toLowerCase() === 'default'
-                ? '默认'
-                : row.jobGroup.toLowerCase() === 'system'
-                  ? '系统'
-                  : row.jobGroup
-            }}
+            <el-tag size="small" effect="light" round>{{ jobGroupText(row.jobGroup) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="执行方法" align="center">
+        <el-table-column label="执行方法" align="center" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ row.beanName + '.' + row.method + '()' }}
+            <span class="cell-code">{{ row.beanName + '.' + row.method + '()' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" align="center">
+        <el-table-column label="状态" align="center" width="90">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+            <el-tag
+              :type="row.status === 1 ? 'success' : 'danger'"
+              size="small"
+              effect="light"
+              round
+            >
               {{ row.status === 1 ? '正常' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="times" label="时长(ms)" align="center" />
-        <el-table-column prop="createTime" label="执行时间" align="center" />
+        <el-table-column prop="times" label="时长(ms)" align="center" width="100" />
+        <el-table-column prop="createTime" label="执行时间" align="center" width="180" />
         <el-table-column label="操作" align="center" width="80" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
@@ -92,29 +114,22 @@
       />
     </div>
 
-    <!-- Detail Dialog -->
-    <el-dialog title="日志详情" v-model="detailDialogVisible" width="600px">
-      <detail
-        :visible="detailDialogVisible"
-        :log-id="selectedLogId"
-        @update:visible="detailDialogVisible = $event"
-      />
-    </el-dialog>
+    <!-- 详情弹窗,detail 本身就是 el-dialog,不再套一层 -->
+    <detail
+      :visible="detailDialogVisible"
+      :log-id="selectedLogId"
+      @update:visible="detailDialogVisible = $event"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import service from '@/utils/request'
 import Detail from './detail.vue'
 
-const props = defineProps({
-  visible: { type: Boolean, default: false },
-})
-
-const emit = defineEmits(['update:visible'])
-
 const logs = ref([])
+const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -126,18 +141,31 @@ const queryForm = ref({
 const detailDialogVisible = ref(false)
 const selectedLogId = ref(null)
 
+// 后端只认 DEFAULT 和 SYSTEM 两组,其它值直接原样展示
+const jobGroupText = (jobGroup) => {
+  const group = (jobGroup || '').toLowerCase()
+  if (group === 'default') return '默认'
+  if (group === 'system') return '系统'
+  return jobGroup || '/'
+}
+
 const fetchLogs = async () => {
-  const response = await service.get('/api/schedule/log', {
-    params: {
-      page: currentPage.value - 1,
-      size: pageSize.value,
-      jobId: queryForm.value.jobId || null,
-      jobName: queryForm.value.jobName || null,
-      jobGroup: queryForm.value.jobGroup || null,
-    },
-  })
-  logs.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/schedule/log', {
+      params: {
+        page: currentPage.value - 1,
+        size: pageSize.value,
+        jobId: queryForm.value.jobId || null,
+        jobName: queryForm.value.jobName || null,
+        jobGroup: queryForm.value.jobGroup || null,
+      },
+    })
+    logs.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleQuery = () => {
@@ -167,17 +195,24 @@ const showDetailDialog = (row) => {
   detailDialogVisible.value = true
 }
 
-// Initial fetch when component is mounted
-fetchLogs()
+// 抽屉打开时组件才挂载,直接拉一次即可
+onMounted(fetchLogs)
 </script>
 
 <style scoped>
-.search {
-  padding: 8px;
+/* 卡片内边距走全局样式 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 :deep(.el-form-item) {
@@ -186,6 +221,16 @@ fetchLogs()
 
 :deep(.el-button + .el-button) {
   margin-left: 8px;
+}
+
+.icon {
+  margin-right: 4px;
+}
+
+.cell-code {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 :deep(.search-input) {

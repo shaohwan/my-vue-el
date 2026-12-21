@@ -98,7 +98,7 @@
             v-auth="'monitor:server:all'"
           />
         </header>
-        <el-table :data="server.disks" size="small" style="width: 100%">
+        <el-table :data="server.disks" size="small" style="width: 100%" empty-text="暂无磁盘信息">
           <el-table-column
             align="center"
             prop="diskName"

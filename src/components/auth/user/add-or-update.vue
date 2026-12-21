@@ -1,6 +1,6 @@
 <template>
-  <el-dialog :title="title" v-model="visible" width="50%" draggable @close="handleClose">
-    <el-form :model="formData" label-width="120px" :rules="rules" ref="formRef">
+  <el-dialog :title="title" v-model="visible" width="680px" draggable @close="handleClose">
+    <el-form :model="formData" label-width="90px" :rules="rules" ref="formRef" class="form-grid">
       <el-form-item label="用户名" prop="username">
         <el-input
           v-model="formData.username"
@@ -19,12 +19,6 @@
       <el-form-item label="真实姓名" prop="realName">
         <el-input v-model="formData.realName" placeholder="请输入真实姓名" />
       </el-form-item>
-      <el-form-item label="邮箱" prop="email">
-        <el-input v-model="formData.email" placeholder="请输入邮箱" />
-      </el-form-item>
-      <el-form-item label="电话" prop="phone">
-        <el-input v-model="formData.phone" placeholder="请输入手机号" />
-      </el-form-item>
       <el-form-item label="性别" prop="gender">
         <el-radio-group v-model="formData.gender">
           <el-radio :value="0">男</el-radio>
@@ -32,10 +26,16 @@
           <el-radio :value="2">未知</el-radio>
         </el-radio-group>
       </el-form-item>
+      <el-form-item label="邮箱" prop="email">
+        <el-input v-model="formData.email" placeholder="请输入邮箱" />
+      </el-form-item>
+      <el-form-item label="电话" prop="phone">
+        <el-input v-model="formData.phone" placeholder="请输入手机号" />
+      </el-form-item>
       <el-form-item label="启用状态" prop="enabled">
         <el-switch v-model="formData.enabled" />
       </el-form-item>
-      <el-form-item label="所属机构" prop="orgId">
+      <el-form-item label="所属机构" prop="orgId" class="full">
         <el-tree-select
           v-model="formData.orgId"
           :data="orgs"
@@ -47,10 +47,12 @@
           style="width: 100%"
         />
       </el-form-item>
-      <el-form-item label="岗位分配" prop="positionIds">
+      <el-form-item label="岗位分配" prop="positionIds" class="full">
         <el-select
           v-model="formData.positionIds"
           multiple
+          collapse-tags
+          collapse-tags-tooltip
           placeholder="请选择岗位"
           style="width: 100%"
         >
@@ -62,8 +64,15 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="角色分配" prop="roleIds">
-        <el-select v-model="formData.roleIds" multiple placeholder="请选择角色" style="width: 100%">
+      <el-form-item label="角色分配" prop="roleIds" class="full">
+        <el-select
+          v-model="formData.roleIds"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          placeholder="请选择角色"
+          style="width: 100%"
+        >
           <el-option v-for="role in roles" :key="role.id" :label="role.name" :value="role.id" />
         </el-select>
       </el-form-item>
@@ -135,3 +144,23 @@ const save = async () => {
   emit('save', formData.value)
 }
 </script>
+
+<style scoped>
+/* 字段多,双列排开避免弹窗拉得过长 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+/* 机构与多选框占满整行,否则选中的标签挤不下 */
+.form-grid :deep(.el-form-item.full) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

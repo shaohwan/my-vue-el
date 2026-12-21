@@ -36,64 +36,91 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch" v-auth="'job:search'">搜索</el-button>
-          <el-button @click="resetForm" v-auth="'job:reset'">重置</el-button>
-          <el-button type="success" @click="showAddDialog" v-auth="'job:add'">新增</el-button>
-          <el-button type="info" @click="showLogDrawer" v-auth="'job:log:search'"
-            >任务日志</el-button
-          >
-          <el-button
-            type="danger"
-            :disabled="selectedRows.length === 0"
-            @click="batchDeleteJobs"
-            v-auth="'job:delete'"
-          >
-            批量删除
+          <el-button type="primary" @click="handleSearch" v-auth="'job:search'">
+            <el-icon class="icon"><Search /></el-icon>
+            搜索
+          </el-button>
+          <el-button @click="resetForm" v-auth="'job:reset'">
+            <el-icon class="icon"><Refresh /></el-icon>
+            重置
           </el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="table">
-      <el-table :data="jobs" style="width: 100%" border @selection-change="handleSelectionChange">
+      <div class="control">
+        <el-button type="success" @click="showAddDialog" v-auth="'job:add'">
+          <el-icon class="icon"><Plus /></el-icon>
+          新增
+        </el-button>
+        <el-button @click="showLogDrawer" v-auth="'job:log:search'">
+          <el-icon class="icon"><Document /></el-icon>
+          任务日志
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="selectedRows.length === 0"
+          @click="batchDeleteJobs"
+          v-auth="'job:delete'"
+        >
+          <el-icon class="icon"><Delete /></el-icon>
+          批量删除
+        </el-button>
+        <span class="control-tip">共 {{ total }} 个任务</span>
+      </div>
+      <el-table
+        :data="jobs"
+        v-loading="loading"
+        style="width: 100%"
+        border
+        empty-text="暂无定时任务"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" />
         <el-table-column label="序号" width="80" align="center">
           <template #default="{ $index }">
             {{ (currentPage - 1) * pageSize + $index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="jobName" label="任务名称" align="center" />
-        <el-table-column label="任务组名" align="center">
+        <el-table-column
+          prop="jobName"
+          label="任务名称"
+          align="center"
+          min-width="140"
+          show-overflow-tooltip
+        />
+        <el-table-column label="任务组名" align="center" width="110">
           <template #default="{ row }">
-            {{
-              row.jobGroup.toLowerCase() === 'default'
-                ? '默认'
-                : row.jobGroup.toLowerCase() === 'system'
-                  ? '系统'
-                  : row.jobGroup
-            }}
+            <el-tag size="small" effect="light" round>{{ jobGroupText(row.jobGroup) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="执行方法" align="center">
+        <el-table-column label="执行方法" align="center" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ row.beanName + '.' + row.method + '()' }}
+            <span class="cell-code">{{ row.beanName + '.' + row.method + '()' }}</span>
           </template>
         </el-table-column>
         <el-table-column
           prop="cronExpression"
           label="Cron表达式"
           align="center"
+          min-width="140"
           show-overflow-tooltip
-        />
+        >
+          <template #default="{ row }">
+            <span class="cell-code">{{ row.cronExpression }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="任务状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'info'">
+            <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small" effect="light" round>
               {{ row.status === 1 ? '正常' : '暂停' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" width="200" fixed="right" class-name="op-col">
           <template #default="{ row }">
-            <el-button size="small" type="info" @click="showEditDialog(row)" v-auth="'job:edit'"
+            <el-button size="small" type="primary" @click="showEditDialog(row)" v-auth="'job:edit'"
               >修改</el-button
             >
             <el-button
@@ -143,18 +170,31 @@
       header-class="drawer-header"
     >
       <el-divider />
-      <job-log :visible="logDrawerVisible" @update:visible="logDrawerVisible = $event" />
+      <!-- 列表本身就在抽屉里,关掉即销毁,下次打开重拉 -->
+      <job-log v-if="logDrawerVisible" />
     </el-drawer>
   </div>
 </template>
 
 <style scoped>
-.search {
-  padding: 8px;
+/* 卡片内边距走全局样式,这里不再覆盖 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
+/* 间距交给 flex gap,不然换行后第二个按钮多缩 8px */
+.control :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 :deep(.el-drawer__header) {
@@ -175,6 +215,16 @@
   margin-left: 8px;
 }
 
+.icon {
+  margin-right: 4px;
+}
+
+.cell-code {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
 :deep(.search-input) {
   width: 200px;
 }
@@ -189,13 +239,14 @@
 </style>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import service from '@/utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './add-or-update.vue'
 import JobLog from './log/index.vue'
 
 const jobs = ref([])
+const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -219,18 +270,31 @@ const formData = ref({
 const selectedRows = ref([])
 const logDrawerVisible = ref(false)
 
+// 后端只认 DEFAULT 和 SYSTEM 两组,其它值直接原样展示
+const jobGroupText = (jobGroup) => {
+  const group = (jobGroup || '').toLowerCase()
+  if (group === 'default') return '默认'
+  if (group === 'system') return '系统'
+  return jobGroup || '/'
+}
+
 const fetchJobs = async () => {
-  const response = await service.get('/api/schedule', {
-    params: {
-      page: currentPage.value - 1,
-      size: pageSize.value,
-      jobName: queryForm.value.jobName || null,
-      jobGroup: queryForm.value.jobGroup || null,
-      status: queryForm.value.status !== null ? queryForm.value.status : null,
-    },
-  })
-  jobs.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/schedule', {
+      params: {
+        page: currentPage.value - 1,
+        size: pageSize.value,
+        jobName: queryForm.value.jobName || null,
+        jobGroup: queryForm.value.jobGroup || null,
+        status: queryForm.value.status !== null ? queryForm.value.status : null,
+      },
+    })
+    jobs.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleSearch = () => {
@@ -330,5 +394,5 @@ const showLogDrawer = () => {
   logDrawerVisible.value = true
 }
 
-fetchJobs()
+onMounted(fetchJobs)
 </script>

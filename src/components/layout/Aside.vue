@@ -13,6 +13,8 @@
     >
       <menu-item v-for="menu in filteredMenuList" :key="menu.id" :menu="menu" />
     </el-menu>
+    <!-- 菜单拉不到时给个提示,不要留一片空白 -->
+    <p v-if="menuLoaded && !filteredMenuList.length" class="menu-empty">暂无可访问的菜单</p>
   </aside>
 </template>
 
@@ -124,6 +126,18 @@
 .custom-aside.collapsed .custom-menu {
   padding: 8px 4px;
 }
+
+.menu-empty {
+  padding: 16px 12px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--aside-text);
+  opacity: 0.7;
+}
+
+.custom-aside.collapsed .menu-empty {
+  display: none;
+}
 </style>
 
 <script setup>
@@ -137,6 +151,7 @@ const router = useRouter()
 const route = useRoute()
 const settingStore = useSettingStore()
 const menuList = ref([])
+const menuLoaded = ref(false)
 const activeIndex = ref(route.path || routerBasePath)
 
 const filteredMenuList = computed(() => {
@@ -176,8 +191,10 @@ onMounted(async () => {
       menu: [],
     }
     menuList.value = Array.isArray(menu) ? menu : []
-  } catch (error) {
+  } catch {
     menuList.value = []
+  } finally {
+    menuLoaded.value = true
   }
 })
 </script>

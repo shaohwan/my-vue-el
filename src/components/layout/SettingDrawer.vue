@@ -71,8 +71,14 @@
     </div>
 
     <template #footer>
-      <el-button @click="settingStore.reset()">恢复默认</el-button>
-      <el-button type="primary" @click="copyConfig">复制配置</el-button>
+      <el-button @click="settingStore.reset()">
+        <el-icon class="icon"><RefreshLeft /></el-icon>
+        恢复默认
+      </el-button>
+      <el-button type="primary" @click="copyConfig">
+        <el-icon class="icon"><DocumentCopy /></el-icon>
+        复制配置
+      </el-button>
     </template>
   </el-drawer>
 </template>
@@ -118,6 +124,9 @@
 .swatch {
   width: 24px;
   height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 2px solid transparent;
   border-radius: 6px;
   cursor: pointer;
@@ -130,6 +139,21 @@
 
 .swatch.active {
   border-color: var(--text-1);
+}
+
+/* 单靠边框看不出选中,补个小对勾 */
+.swatch.active::after {
+  content: '';
+  width: 9px;
+  height: 4px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-right: none;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.icon {
+  margin-right: 4px;
 }
 </style>
 

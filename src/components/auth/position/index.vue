@@ -3,38 +3,76 @@
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
         <el-form-item>
-          <el-input v-model="queryForm.code" placeholder="请输入岗位编码" @clear="handleSearch" />
+          <el-input
+            v-model="queryForm.code"
+            placeholder="请输入岗位编码"
+            clearable
+            @clear="handleSearch"
+            @keyup.enter="handleSearch"
+          />
         </el-form-item>
         <el-form-item>
-          <el-input v-model="queryForm.name" placeholder="请输入岗位名称" @clear="handleSearch" />
+          <el-input
+            v-model="queryForm.name"
+            placeholder="请输入岗位名称"
+            clearable
+            @clear="handleSearch"
+            @keyup.enter="handleSearch"
+          />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch" v-auth="'post:search'">搜索</el-button>
-          <el-button @click="resetForm" v-auth="'post:reset'">重置</el-button>
-          <el-button type="primary" @click="showAddDialog" v-auth="'post:add'">新增</el-button>
-          <el-button
-            type="danger"
-            :disabled="selectedRows.length === 0"
-            @click="handleBatchDelete"
-            v-auth="'post:delete'"
-          >
-            批量删除
+          <el-button type="primary" @click="handleSearch" v-auth="'post:search'">
+            <el-icon class="icon"><Search /></el-icon>
+            搜索
+          </el-button>
+          <el-button @click="resetForm" v-auth="'post:reset'">
+            <el-icon class="icon"><Refresh /></el-icon>
+            重置
           </el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="table">
+      <div class="control">
+        <el-button type="primary" @click="showAddDialog" v-auth="'post:add'">
+          <el-icon class="icon"><Plus /></el-icon>
+          新增
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="selectedRows.length === 0"
+          @click="handleBatchDelete"
+          v-auth="'post:delete'"
+        >
+          <el-icon class="icon"><Delete /></el-icon>
+          批量删除
+        </el-button>
+        <span class="control-tip">共 {{ total }} 个岗位</span>
+      </div>
       <el-table
         :data="positions"
+        v-loading="loading"
         style="width: 100%"
         row-key="id"
         border
+        empty-text="暂无岗位数据"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="code" label="岗位编码" align="center" />
-        <el-table-column prop="name" label="岗位名称" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="code" label="岗位编码" align="center" min-width="140">
+          <template #default="{ row }">
+            <span class="cell-code">{{ row.code }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop="name"
+          label="岗位名称"
+          align="center"
+          min-width="160"
+          show-overflow-tooltip
+        />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column label="操作" align="center" width="110" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
@@ -78,12 +116,24 @@
 </template>
 
 <style scoped>
-.search {
-  padding: 8px;
+/* 卡片内边距走全局样式,这里不再覆盖 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
+/* 间距改由 flex gap 统一控制,否则换行后第二个按钮会多缩进 8px */
+.control :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 :deep(.el-form-item) {
@@ -94,15 +144,26 @@
   margin-left: 8px;
   /* 按钮间距 */
 }
+
+.icon {
+  margin-right: 4px;
+}
+
+.cell-code {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  color: var(--text-2);
+}
 </style>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import service from '@/utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './add-or-update.vue'
 
 const positions = ref([])
+const loading = ref(false)
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const form = ref({
@@ -200,16 +261,21 @@ const handleBatchDelete = () => {
 }
 
 const fetchPositions = async () => {
-  const response = await service.get('/api/post', {
-    params: {
-      page: currentPage.value - 1, // 0-based page for backend
-      size: pageSize.value,
-      code: queryForm.value.code || null,
-      name: queryForm.value.name || null,
-    },
-  })
-  positions.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/post', {
+      params: {
+        page: currentPage.value - 1, // 0-based page for backend
+        size: pageSize.value,
+        code: queryForm.value.code || null,
+        name: queryForm.value.name || null,
+      },
+    })
+    positions.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleSearch = () => {
@@ -238,5 +304,5 @@ const handleCurrentChange = (val) => {
   fetchPositions()
 }
 
-fetchPositions()
+onMounted(fetchPositions)
 </script>

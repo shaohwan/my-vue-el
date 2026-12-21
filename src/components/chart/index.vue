@@ -22,7 +22,6 @@
 .dashboard-container {
   /* 字号跟随主题档位,与首页卡片保持同一套推算 */
   --fs-lg: calc(var(--font-size-base, 14px) + 1px);
-  padding: 8px;
   min-height: 100%;
 }
 

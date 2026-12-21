@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :title="title" v-model="visible" width="30%" draggable @close="handleClose">
+  <el-dialog :title="title" v-model="visible" width="520px" draggable @close="handleClose">
     <el-form :model="formData" :rules="rules" ref="formRef" label-width="100px">
       <el-form-item label="名称" prop="name">
         <el-input v-model="formData.name" placeholder="请输入机构名称" />
@@ -9,7 +9,7 @@
           v-model="formData.parentId"
           :data="parentOptions"
           :props="{ label: 'name', children: 'children', value: 'id' }"
-          placeholder="请选择"
+          placeholder="请选择上级机构"
           clearable
           check-strictly
           default-expand-all
@@ -33,7 +33,7 @@
         </div>
       </el-form-item>
       <el-form-item label="排序" prop="orderNum">
-        <el-input-number v-model="formData.orderNum" :min="0" />
+        <el-input-number v-model="formData.orderNum" :min="0" controls-position="right" />
       </el-form-item>
     </el-form>
     <template #footer>

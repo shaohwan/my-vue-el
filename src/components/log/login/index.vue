@@ -3,7 +3,13 @@
     <div class="search">
       <el-form :inline="true" :model="queryForm" @submit.prevent="handleSearch">
         <el-form-item>
-          <el-input v-model="queryForm.username" placeholder="请输入用户名" @clear="handleSearch" />
+          <el-input
+            v-model="queryForm.username"
+            placeholder="请输入用户名"
+            clearable
+            @clear="handleSearch"
+            @keyup.enter="handleSearch"
+          />
         </el-form-item>
         <el-form-item>
           <el-date-picker
@@ -11,6 +17,7 @@
             type="date"
             placeholder="选择开始时间"
             value-format="YYYY-MM-DD"
+            clearable
           />
         </el-form-item>
         <el-form-item>
@@ -19,33 +26,73 @@
             type="date"
             placeholder="选择结束时间"
             value-format="YYYY-MM-DD"
+            clearable
           />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch" v-auth="'log:login:search'"
-            >搜索</el-button
-          >
-          <el-button @click="resetForm" v-auth="'log:login:reset'">重置</el-button>
-          <el-button type="success" @click="exportToExcel" v-auth="'log:login:export'"
-            >导出</el-button
-          >
+          <el-button type="primary" @click="handleSearch" v-auth="'log:login:search'">
+            <el-icon class="icon"><Search /></el-icon>
+            搜索
+          </el-button>
+          <el-button @click="resetForm" v-auth="'log:login:reset'">
+            <el-icon class="icon"><Refresh /></el-icon>
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="table">
-      <el-table :data="logs" style="width: 100%" border>
+      <div class="control">
+        <el-button type="success" plain @click="exportToExcel" v-auth="'log:login:export'">
+          <el-icon class="icon"><Download /></el-icon>
+          导出
+        </el-button>
+        <span class="control-tip">共 {{ total }} 条记录</span>
+      </div>
+      <el-table
+        :data="logs"
+        v-loading="loading"
+        style="width: 100%"
+        border
+        empty-text="暂无登录日志"
+      >
         <el-table-column label="序号" width="80" align="center">
           <template #default="{ $index }">
             {{ (currentPage - 1) * pageSize + $index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="username" label="用户名" align="center" />
-        <el-table-column prop="ip" label="IP地址" align="center" />
-        <el-table-column prop="address" label="登录地点" align="center" />
-        <el-table-column prop="userAgent" label="User Agent" align="center" show-overflow-tooltip />
+        <el-table-column
+          prop="username"
+          label="用户名"
+          align="center"
+          min-width="120"
+          show-overflow-tooltip
+        />
+        <el-table-column prop="ip" label="IP地址" align="center" width="140" />
+        <el-table-column
+          prop="address"
+          label="登录地点"
+          align="center"
+          min-width="140"
+          show-overflow-tooltip
+        >
+          <template #default="{ row }">{{ row.address || '/' }}</template>
+        </el-table-column>
+        <el-table-column
+          prop="userAgent"
+          label="User Agent"
+          align="center"
+          min-width="200"
+          show-overflow-tooltip
+        />
         <el-table-column label="登录状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+            <el-tag
+              :type="row.status === 1 ? 'success' : 'danger'"
+              size="small"
+              effect="light"
+              round
+            >
               {{ row.status === 1 ? '成功' : '失败' }}
             </el-tag>
           </template>
@@ -54,12 +101,15 @@
           <template #default="{ row }">
             <el-tag
               :type="row.operation === 0 ? 'success' : row.operation === 1 ? 'info' : 'danger'"
+              size="small"
+              effect="light"
+              round
             >
               {{ row.operation === 0 ? '登录成功' : row.operation === 1 ? '退出成功' : '账号错误' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="200" align="center" />
+        <el-table-column prop="createTime" label="创建时间" width="180" align="center" />
       </el-table>
       <el-pagination
         :current-page="currentPage"
@@ -76,12 +126,24 @@
 </template>
 
 <style scoped>
-.search {
-  padding: 8px;
+/* 卡片内边距走全局样式,这里不再覆盖 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
+/* 间距改由 flex gap 统一控制,否则换行后第二个按钮会多缩进 8px */
+.control :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 :deep(.el-form-item) {
@@ -92,32 +154,45 @@
   margin-left: 8px;
   /* 按钮间距 */
 }
+
+.icon {
+  margin-right: 4px;
+}
 </style>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import service from '@/utils/request'
+import { ElMessage } from 'element-plus'
 
 const logs = ref([])
+const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const queryForm = ref({
   username: '',
+  startTime: '',
+  endTime: '',
 })
 
 const fetchLogs = async () => {
-  const response = await service.get('/api/log/login', {
-    params: {
-      page: currentPage.value - 1, // 0-based page for backend
-      size: pageSize.value,
-      username: queryForm.value.username || null,
-      startTime: queryForm.value.startTime || null,
-      endTime: queryForm.value.endTime || null,
-    },
-  })
-  logs.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/log/login', {
+      params: {
+        page: currentPage.value - 1, // 0-based page for backend
+        size: pageSize.value,
+        username: queryForm.value.username || null,
+        startTime: queryForm.value.startTime || null,
+        endTime: queryForm.value.endTime || null,
+      },
+    })
+    logs.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleSearch = () => {
@@ -165,5 +240,5 @@ const exportToExcel = async () => {
   ElMessage.success('导出成功')
 }
 
-fetchLogs()
+onMounted(fetchLogs)
 </script>

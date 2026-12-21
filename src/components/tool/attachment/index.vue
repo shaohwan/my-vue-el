@@ -8,6 +8,7 @@
             placeholder="请输入文件名"
             clearable
             @clear="handleSearch"
+            @keyup.enter="handleSearch"
             class="search-input"
           />
         </el-form-item>
@@ -17,52 +18,88 @@
             placeholder="请输入存储平台"
             clearable
             @clear="handleSearch"
+            @keyup.enter="handleSearch"
             class="search-input"
           />
         </el-form-item>
         <el-form-item>
-          <el-upload
-            :http-request="customUpload"
-            :show-file-list="false"
-            :on-success="handleUploadSuccess"
-            :on-error="handleUploadError"
-            :before-upload="beforeUpload"
-            v-auth="'file:upload'"
-          >
-            <el-button type="primary" v-auth="'file:upload'">上传</el-button>
-          </el-upload>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch" v-auth="'file:search'">搜索</el-button>
-          <el-button @click="resetForm" v-auth="'file:reset'">重置</el-button>
-          <el-button
-            type="danger"
-            :disabled="selectedRows.length === 0"
-            @click="handleBatchDelete"
-            v-auth="'file:delete'"
-          >
-            批量删除
+          <el-button type="primary" @click="handleSearch" v-auth="'file:search'">
+            <el-icon class="icon"><Search /></el-icon>
+            搜索
+          </el-button>
+          <el-button @click="resetForm" v-auth="'file:reset'">
+            <el-icon class="icon"><Refresh /></el-icon>
+            重置
           </el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="table">
-      <el-table :data="files" style="width: 100%" border @selection-change="handleSelectionChange">
+      <div class="control">
+        <el-upload
+          :http-request="customUpload"
+          :show-file-list="false"
+          :on-success="handleUploadSuccess"
+          :on-error="handleUploadError"
+          :before-upload="beforeUpload"
+          v-auth="'file:upload'"
+        >
+          <el-button type="primary" :loading="uploading" v-auth="'file:upload'">
+            <el-icon class="icon"><Upload /></el-icon>
+            上传
+          </el-button>
+        </el-upload>
+        <el-button
+          type="danger"
+          plain
+          :disabled="selectedRows.length === 0"
+          @click="handleBatchDelete"
+          v-auth="'file:delete'"
+        >
+          <el-icon class="icon"><Delete /></el-icon>
+          批量删除
+        </el-button>
+        <span class="control-tip">共 {{ total }} 个文件</span>
+      </div>
+      <el-table
+        :data="files"
+        v-loading="loading"
+        style="width: 100%"
+        border
+        empty-text="暂无附件数据"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" />
         <el-table-column label="序号" width="80" align="center">
           <template #default="{ $index }">
             {{ (currentPage - 1) * pageSize + $index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="文件名" align="center" show-overflow-tooltip />
-        <el-table-column prop="platform" label="存储平台" width="120" align="center" />
+        <el-table-column
+          prop="name"
+          label="文件名"
+          align="center"
+          min-width="200"
+          show-overflow-tooltip
+        />
+        <el-table-column prop="platform" label="存储平台" width="120" align="center">
+          <template #default="{ row }">
+            <el-tag size="small" effect="light" round>{{ row.platform || '/' }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="size" label="文件大小" width="120" align="center">
           <template #default="{ row }">
             {{ formatFileSize(row.size) }}
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="上传时间" width="180" align="center" />
-        <el-table-column prop="url" label="文件地址" align="center" show-overflow-tooltip />
+        <el-table-column
+          prop="url"
+          label="文件地址"
+          align="center"
+          min-width="220"
+          show-overflow-tooltip
+        />
         <el-table-column label="操作" align="center" width="110" fixed="right" class-name="op-col">
           <template #default="{ row }">
             <el-button
@@ -99,12 +136,29 @@
 </template>
 
 <style scoped>
-.search {
-  padding: 8px;
+/* 卡片内边距走全局样式,这里不再覆盖 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.table {
-  padding: 8px;
+/* 上传组件外层是个 div,得本身撑不开,抹平默认间距 */
+.control :deep(.el-upload) {
+  display: inline-flex;
+}
+
+/* 间距交给 flex gap,不然换行后第二个按钮多缩 8px */
+.control :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 :deep(.el-form-item) {
@@ -113,6 +167,10 @@
 
 :deep(.el-button + .el-button) {
   margin-left: 8px;
+}
+
+.icon {
+  margin-right: 4px;
 }
 
 :deep(.search-input) {
@@ -125,11 +183,13 @@
 </style>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import service from '@/utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const files = ref([])
+const loading = ref(false)
+const uploading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -144,16 +204,21 @@ const handleSelectionChange = (val) => {
 }
 
 const fetchFiles = async () => {
-  const response = await service.get('/api/file', {
-    params: {
-      page: currentPage.value - 1,
-      size: pageSize.value,
-      name: queryForm.value.name || null,
-      platform: queryForm.value.platform || null,
-    },
-  })
-  files.value = response.content
-  total.value = response.page.totalElements
+  loading.value = true
+  try {
+    const response = await service.get('/api/file', {
+      params: {
+        page: currentPage.value - 1,
+        size: pageSize.value,
+        name: queryForm.value.name || null,
+        platform: queryForm.value.platform || null,
+      },
+    })
+    files.value = response.content
+    total.value = response.page.totalElements
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleSearch = () => {
@@ -182,7 +247,7 @@ const handleCurrentChange = (val) => {
   fetchFiles()
 }
 
-const handleUploadSuccess = (response) => {
+const handleUploadSuccess = () => {
   ElMessage.success('文件上传成功')
   fetchFiles()
 }
@@ -203,9 +268,14 @@ const beforeUpload = (file) => {
 const customUpload = async (options) => {
   const formData = new FormData()
   formData.append('file', options.file)
-  await service.post('/api/file/upload', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  uploading.value = true
+  try {
+    await service.post('/api/file/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  } finally {
+    uploading.value = false
+  }
 }
 
 const handleDownload = async (row) => {
@@ -273,5 +343,5 @@ const formatFileSize = (size) => {
   return `${formattedSize.toFixed(2)} ${units[index]}`
 }
 
-fetchFiles()
+onMounted(fetchFiles)
 </script>

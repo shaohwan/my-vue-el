@@ -48,6 +48,7 @@
           <el-icon class="icon"><Delete /></el-icon>
           批量删除
         </el-button>
+        <span class="control-tip">共 {{ total }} 条公告</span>
       </div>
       <el-table
         :data="notices"
@@ -55,6 +56,7 @@
         style="width: 100%"
         row-key="id"
         border
+        empty-text="暂无公告数据"
         @selection-change="handleSelectionChange"
         @row-dblclick="showView"
       >
@@ -79,7 +81,7 @@
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column prop="status" label="状态" align="center" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small" effect="light">
+            <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small" effect="light" round>
               {{ statusText(row.status) }}
             </el-tag>
           </template>
@@ -127,6 +129,13 @@
   margin-left: 0;
 }
 
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* 标题点开就是查看页,给个可点的提示 */
 .notice-title {
   cursor: pointer;
 }

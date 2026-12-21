@@ -1299,7 +1299,7 @@ const stopStreaming = () => {
 
 .markdown-body :deep(:not(pre) > code) {
   background: var(--bg-soft);
-  color: #c2410c;
+  color: var(--code-inline);
   padding: 1px 6px;
   border-radius: 5px;
   font-size: 13px;

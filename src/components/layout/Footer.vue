@@ -13,5 +13,3 @@
   color: var(--text-3);
 }
 </style>
-
-<script setup></script>

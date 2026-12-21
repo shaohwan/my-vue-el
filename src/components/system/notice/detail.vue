@@ -3,16 +3,20 @@
     <div class="notice" v-if="notice">
       <h3 class="notice-title">{{ notice.title }}</h3>
       <p class="notice-meta">
-        {{ notice.publishTime || notice.createTime }} {{ notice.publisher }}
+        {{ notice.publishTime || notice.createTime }} · {{ notice.publisher || '/' }}
       </p>
       <div class="notice-content" v-html="html"></div>
       <div v-if="files.length" class="notice-files">
         <span class="files-label">附件:</span>
         <a v-for="file in files" :key="file.id" class="file-link" @click="download(file)">
+          <el-icon class="file-icon"><Document /></el-icon>
           {{ file.displayName }}
         </a>
       </div>
     </div>
+    <template #footer>
+      <el-button @click="visible = false">关闭</el-button>
+    </template>
   </el-dialog>
 </template>
 
@@ -39,7 +43,7 @@ watch(visible, (val) => emit('update:visible', val))
 
 // 内容是富文本 HTML,渲染前先过一遍 XSS 过滤
 const html = computed(() =>
-  DOMPurify.sanitize(props.notice?.content || '<p style="color:#909399">暂无内容</p>'),
+  DOMPurify.sanitize(props.notice?.content || '<p style="color:var(--text-3)">暂无内容</p>'),
 )
 
 const files = computed(() =>
@@ -234,7 +238,14 @@ const download = async (file) => {
 }
 
 .file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--brand);
   cursor: pointer;
+}
+
+.file-icon {
+  font-size: 14px;
 }
 </style>

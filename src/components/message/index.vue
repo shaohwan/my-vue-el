@@ -52,6 +52,7 @@
           <el-icon class="icon"><Check /></el-icon>
           全部已读
         </el-button>
+        <span class="control-tip">共 {{ total }} 条消息</span>
       </div>
 
       <el-table
@@ -60,6 +61,7 @@
         style="width: 100%"
         row-key="id"
         border
+        empty-text="暂无消息"
         @selection-change="handleSelectionChange"
         @row-dblclick="showDetail"
       >
@@ -73,12 +75,12 @@
         </el-table-column>
         <el-table-column label="类型" align="center" width="120">
           <template #default>
-            <el-tag type="primary" size="small" effect="light">公告</el-tag>
+            <el-tag type="primary" size="small" effect="light" round>公告</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="状态" align="center" width="120">
           <template #default="{ row }">
-            <el-tag :type="row.read ? 'success' : 'danger'" size="small" effect="light">
+            <el-tag :type="row.read ? 'success' : 'danger'" size="small" effect="light" round>
               {{ row.read ? '已读' : '未读' }}
             </el-tag>
           </template>
@@ -89,7 +91,9 @@
           align="center"
           width="140"
           show-overflow-tooltip
-        />
+        >
+          <template #default="{ row }">{{ row.publisher || '/' }}</template>
+        </el-table-column>
         <el-table-column prop="publishTime" label="发送时间" align="center" width="180">
           <template #default="{ row }">{{ row.publishTime || row.createTime }}</template>
         </el-table-column>
@@ -132,6 +136,13 @@
   margin-left: 0;
 }
 
+.control-tip {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* 标题点开就是详情,未读加粗 */
 .msg-title {
   cursor: pointer;
 }
