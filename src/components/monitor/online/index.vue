@@ -49,7 +49,7 @@
         empty-text="当前没有在线会话"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="55" :selectable="canSelect" />
         <el-table-column
           prop="sessionId"
           label="会话编号"
@@ -216,6 +216,8 @@ const decodeSessionId = (token) => {
 
 const currentSessionId = computed(() => decodeSessionId(authStore.accessToken))
 const isSelf = (row) => !!currentSessionId.value && row.sessionId === currentSessionId.value
+// 自己这台设备的勾选框直接禁用,全选也会跳过它,不依赖后端拦
+const canSelect = (row) => !isSelf(row)
 
 const clientText = (row) => [row.browser, row.os].filter(Boolean).join(' / ') || '/'
 
@@ -269,7 +271,7 @@ const handleLogout = (row) =>
     .catch(() => {})
 
 const handleBatchLogout = () => {
-  // 自己这一行按钮已禁用,选到了就从待踢名单里剔掉,免得整批被后端拦下
+  // 本端已经勾不到,这里再兜一道,免得整批被后端拦下
   const selected = selectedRows.value.filter((row) => !isSelf(row))
   if (!selected.length) {
     ElMessage.warning('请先选择要下线的会话')

@@ -17,12 +17,9 @@
 </template>
 
 <script setup>
+import { getMenuIndex, getMenuPath } from '@/utils/menu'
+
 defineProps({
   menu: { type: Object, required: true },
 })
-
-const getMenuPath = (url) => (url?.trim() ? (url.startsWith('/') ? url : `/${url}`) : '/home')
-
-const getMenuIndex = (menu) =>
-  menu.url?.trim() ? getMenuPath(menu.url) : `group-${menu.id || menu.name || 'unknown'}`
 </script>

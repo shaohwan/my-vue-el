@@ -17,9 +17,12 @@
           >
         </div>
       </div>
-      <div class="hero-badge">
-        <el-icon><HomeFilled /></el-icon>
-        <span>Dashboard</span>
+      <div class="hero-side">
+        <Weather />
+        <div class="hero-badge">
+          <el-icon><HomeFilled /></el-icon>
+          <span>Dashboard</span>
+        </div>
       </div>
     </section>
 
@@ -156,6 +159,7 @@ import {
   Coin,
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
+import Weather from './Weather.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -275,6 +279,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 24px 28px;
   border-radius: var(--radius-lg);
@@ -311,6 +316,13 @@ onMounted(async () => {
 
 .hero-meta .el-icon {
   font-size: var(--fs-md);
+}
+
+.hero-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .hero-badge {

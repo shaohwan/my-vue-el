@@ -1,6 +1,9 @@
 <template>
   <div class="tabs-bar">
-    <div class="tabs-list">
+    <el-icon v-show="scrollable.left" class="tabs-arrow" @click="scrollTabs(-1)">
+      <ArrowLeft />
+    </el-icon>
+    <div class="tabs-list" ref="tabsList" @scroll="updateScrollState">
       <el-dropdown
         v-for="(tab, index) in tabs"
         :key="tab.path"
@@ -31,6 +34,9 @@
         </template>
       </el-dropdown>
     </div>
+    <el-icon v-show="scrollable.right" class="tabs-arrow" @click="scrollTabs(1)">
+      <ArrowRight />
+    </el-icon>
     <el-dropdown v-if="tabs.length > 1" trigger="click" @command="handleCommand">
       <el-icon class="tabs-more">
         <ArrowDown />
@@ -129,7 +135,9 @@
   color: var(--brand);
 }
 
-.tabs-more {
+.tabs-more,
+.tabs-arrow {
+  flex-shrink: 0;
   font-size: 14px;
   padding: 4px;
   border-radius: 6px;
@@ -137,16 +145,17 @@
   cursor: pointer;
 }
 
-.tabs-more:hover {
+.tabs-more:hover,
+.tabs-arrow:hover {
   background: var(--bg-soft);
   color: var(--text-2);
 }
 </style>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Close, ArrowDown } from '@element-plus/icons-vue'
+import { Close, ArrowDown, ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -159,6 +168,51 @@ const currentPath = computed(() => route.meta?.tabKey || route.path)
 
 const titleOf = (target) =>
   target.meta?.title || target.meta?.breadcrumb?.at(-1)?.title || target.path
+
+// 溢出的标签靠左右箭头翻,滚动条是藏起来的,滚到两头就隐掉对应箭头
+const tabsList = ref(null)
+const scrollable = ref({ left: false, right: false })
+
+const updateScrollState = () => {
+  const el = tabsList.value
+  if (!el) return
+  scrollable.value = {
+    left: el.scrollLeft > 1,
+    right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+  }
+}
+
+// 步长按第一个标签的宽度,点一下大概翻过去一个
+const scrollTabs = (direction) => {
+  const el = tabsList.value
+  if (!el) return
+  const step = (el.firstElementChild?.offsetWidth || 120) + 4
+  el.scrollBy({ left: direction * step, behavior: 'smooth' })
+}
+
+// 当前标签被挤出可视区时顺手带回来,只动横向,不碰页面纵向滚动
+const scrollActiveIntoView = () => {
+  const el = tabsList.value
+  const active = el?.querySelector('.tab-item.active')
+  if (!active) return
+  // 两个矩形直接比,不依赖 offsetParent 是谁
+  const box = el.getBoundingClientRect()
+  const tab = active.getBoundingClientRect()
+  if (tab.left < box.left) {
+    el.scrollLeft -= box.left - tab.left + 8
+  } else if (tab.right > box.right) {
+    el.scrollLeft += tab.right - box.right + 8
+  }
+}
+
+watch(tabs, () => nextTick(() => updateScrollState()), { deep: true })
+watch(currentPath, () => nextTick(scrollActiveIntoView))
+
+onMounted(() => {
+  window.addEventListener('resize', updateScrollState)
+  updateScrollState()
+})
+onBeforeUnmount(() => window.removeEventListener('resize', updateScrollState))
 
 watch(
   () => route.path,

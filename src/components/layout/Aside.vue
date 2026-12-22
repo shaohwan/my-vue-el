@@ -5,6 +5,7 @@
       <span class="logo-text">管理系统</span>
     </div>
     <el-menu
+      ref="menuRef"
       :default-active="activeIndex"
       class="custom-menu"
       :collapse="settingStore.asideCollapsed"
@@ -15,6 +16,21 @@
     </el-menu>
     <!-- 菜单拉不到时给个提示,不要留一片空白 -->
     <p v-if="menuLoaded && !filteredMenuList.length" class="menu-empty">暂无可访问的菜单</p>
+    <!-- 折叠态子菜单走悬浮层,展开收起没意义,所以只在展开态出现 -->
+    <div v-if="subMenuIndexes.length && !settingStore.asideCollapsed" class="aside-actions">
+      <button class="aside-action" title="展开全部子菜单" @click="toggleAll(true)">
+        <el-icon>
+          <ArrowDownBold />
+        </el-icon>
+        <span>全部展开</span>
+      </button>
+      <button class="aside-action" title="收起全部子菜单" @click="toggleAll(false)">
+        <el-icon>
+          <ArrowUpBold />
+        </el-icon>
+        <span>全部收起</span>
+      </button>
+    </div>
   </aside>
 </template>
 
@@ -135,16 +151,56 @@
   opacity: 0.7;
 }
 
+/* 侧栏底部工具条,贴着滚动区下沿,不跟着菜单一起滚 */
+.aside-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aside-action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--aside-text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.aside-action:hover {
+  background: var(--aside-hover-bg);
+  color: var(--aside-text-active);
+}
+
 .custom-aside.collapsed .menu-empty {
+  display: none;
+}
+
+.custom-aside.collapsed .aside-actions {
   display: none;
 }
 </style>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue'
 import MenuItem from './MenuItem.vue'
 import { basePath as routerBasePath } from '@/router'
+import { collectSubMenuIndexes } from '@/utils/menu'
 import { useSettingStore } from '@/stores/setting'
 
 const router = useRouter()
@@ -175,6 +231,17 @@ const filteredMenuList = computed(() => {
 const handleSelect = (index) => {
   activeIndex.value = index
   router.push(index)
+}
+
+// 一键展开/收起分组:el-menu 的 open 会顺带打开祖先,close 只关自己那一个,所以要把每个分组都点名
+const menuRef = ref(null)
+const subMenuIndexes = computed(() => collectSubMenuIndexes(filteredMenuList.value))
+const toggleAll = (opened) => {
+  nextTick(() => {
+    const menu = menuRef.value
+    if (!menu) return
+    subMenuIndexes.value.forEach((index) => (opened ? menu.open(index) : menu.close(index)))
+  })
 }
 
 // 下拉菜单、标签栏、浏览器前进后退都会改路由,高亮要跟着走,否则停在旧菜单上

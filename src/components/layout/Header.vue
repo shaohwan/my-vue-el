@@ -15,6 +15,7 @@
       <Breadcrumb v-if="settingStore.showBreadcrumb" />
     </div>
     <div class="header-right">
+      <MenuSearch />
       <NoticeBell />
       <el-icon class="icon-btn" title="布局设置" @click="settingVisible = true">
         <Setting />
@@ -160,6 +161,7 @@ import {
   SwitchButton,
 } from '@element-plus/icons-vue'
 import Breadcrumb from './Breadcrumb.vue'
+import MenuSearch from './MenuSearch.vue'
 import NoticeBell from './NoticeBell.vue'
 import SettingDrawer from './SettingDrawer.vue'
 import { useSettingStore } from '@/stores/setting'
