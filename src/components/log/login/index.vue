@@ -99,13 +99,8 @@
         </el-table-column>
         <el-table-column label="操作类型" width="110" align="center">
           <template #default="{ row }">
-            <el-tag
-              :type="row.operation === 0 ? 'success' : row.operation === 1 ? 'info' : 'danger'"
-              size="small"
-              effect="light"
-              round
-            >
-              {{ row.operation === 0 ? '登录成功' : row.operation === 1 ? '退出成功' : '账号错误' }}
+            <el-tag :type="operationOf(row.operation).tag" size="small" effect="light" round>
+              {{ operationOf(row.operation).text }}
             </el-tag>
           </template>
         </el-table-column>
@@ -175,6 +170,15 @@ const queryForm = ref({
   startTime: '',
   endTime: '',
 })
+
+// 操作类型后端是枚举按 ORDINAL 落库,新增枚举值只改这里,别再用三元链兜底
+const OPERATIONS = {
+  0: { text: '登录成功', tag: 'success' },
+  1: { text: '退出成功', tag: 'info' },
+  2: { text: '账号错误', tag: 'danger' },
+  3: { text: '重置密码', tag: 'warning' },
+}
+const operationOf = (value) => OPERATIONS[value] || { text: '未知', tag: 'info' }
 
 const fetchLogs = async () => {
   loading.value = true

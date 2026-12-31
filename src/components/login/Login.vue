@@ -59,10 +59,14 @@
 
         <div class="login-footer">
           <el-checkbox v-model="rememberMe">记住我</el-checkbox>
-          <el-link type="primary" :underline="false">忘记密码?</el-link>
+          <el-link type="primary" :underline="false" @click="forgotVisible = true"
+            >忘记密码?</el-link
+          >
         </div>
       </el-form>
     </div>
+
+    <ForgotPassword v-model="forgotVisible" :username="loginForm.username" @success="onReseted" />
   </div>
 </template>
 
@@ -250,6 +254,7 @@ import { User, Lock } from '@element-plus/icons-vue'
 import { loadMenuAndRoutes } from '@/router'
 import service from '@/utils/request'
 import { ElMessage } from 'element-plus'
+import ForgotPassword from './ForgotPassword.vue'
 
 const loginFormRef = ref(null)
 const router = useRouter()
@@ -269,6 +274,14 @@ const loginRules = {
 
 const rememberMe = ref(false)
 const submitting = ref(false)
+const forgotVisible = ref(false)
+
+// 重置成功后把账号回填到登录框,密码清掉,免得拿旧密码再撞一次
+const onReseted = (username) => {
+  loginForm.value.username = username
+  loginForm.value.password = ''
+  ElMessage.success('密码已重置,请用新密码登录')
+}
 
 const handleLogin = async () => {
   const valid = await loginFormRef.value.validate().catch(() => false)
